@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="260" viewBox="0 0 900 260" fill="none">
+  <defs>
+    <linearGradient id="cardBg" x1="0" y1="0" x2="900" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1A2B"/>
+      <stop offset="55%" stop-color="#171422"/>
+      <stop offset="100%" stop-color="#12101A"/>
+    </linearGradient>
+    <linearGradient id="accentGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EA7BFF"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <clipPath id="cardClip">
+      <rect x="0" y="0" width="900" height="260" rx="34"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#cardClip)">
+    <rect width="900" height="260" fill="url(#cardBg)"/>
+
+    <!-- Organic Orion-inspired background blobs -->
+    <circle cx="845" cy="25" r="95" fill="#4B2B6E" opacity="0.45"/>
+    <circle cx="775" cy="95" r="28" fill="#0F5F76" opacity="0.65" transform="rotate(20 775 95)"/>
+    <path d="M745 215 C745 170, 790 155, 825 180 C850 155, 895 175, 895 220 C895 255, 855 275, 820 260 C780 275, 745 250, 745 215 Z" fill="#4E7E18" opacity="0.72"/>
+    <rect x="690" y="192" width="48" height="48" rx="16" fill="#6E2841" opacity="0.78" transform="rotate(14 714 216)"/>
+    <circle cx="55" cy="235" r="78" fill="#2A243D" opacity="0.5"/>
+
+    <!-- Scalloped Expressive Emblem -->
+    <g transform="translate(132, 130)">
+      <path d="M0,-66 C14,-66 20,-54 32,-58 C44,-62 54,-50 52,-37 C50,-24 64,-18 64,-4 C64,10 52,16 56,29 C60,42 47,54 34,51 C21,48 14,62 0,62 C-14,62 -21,48 -34,51 C-47,54 -60,42 -56,29 C-52,16 -64,10 -64,-4 C-64,-18 -50,-24 -52,-37 C-54,-50 -44,-62 -32,-58 C-20,-54 -14,-66 0,-66 Z" fill="url(#accentGlow)"/>
+      <!-- Inner geometric bridge motif -->
+      <polygon points="0,-32 22,2 -22,2" fill="#FFFFFF" opacity="0.95"/>
+      <circle cx="-16" cy="21" r="13" fill="#FFFFFF" opacity="0.95"/>
+      <rect x="4" y="9" width="24" height="24" rx="6" fill="#FFFFFF" opacity="0.95"/>
+    </g>
+
+    <!-- Eyebrow, Title & Subtitle -->
+    <text x="235" y="76" fill="#C4B5FD" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="700" letter-spacing="3.2">
+      ANDROID 17 &amp; MAGICOS 11 FORK
+    </text>
+
+    <text x="235" y="128" fill="#F8FAFC" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="52" font-weight="800" letter-spacing="-1">
+      Mozuku
+    </text>
+
+    <text x="235" y="160" fill="#B6B0CA" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="17" font-weight="400">
+      Guided Wireless Debugging. Native Kotlin. Material 3 Expressive.
+    </text>
+
+    <!-- Expressive Pill Chips -->
+    <g transform="translate(235, 182)">
+      <rect x="0" y="0" width="112" height="30" rx="15" fill="#6B1082"/>
+      <text x="56" y="20" text-anchor="middle" fill="#FFD6FF" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12.5" font-weight="600">Guided Setup</text>
+
+      <rect x="122" y="0" width="124" height="30" rx="15" fill="#145224"/>
+      <text x="184" y="20" text-anchor="middle" fill="#A7F5A9" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12.5" font-weight="600">M3 Expressive</text>
+
+      <rect x="256" y="0" width="120" height="30" rx="15" fill="#0A4D68"/>
+      <text x="316" y="20" text-anchor="middle" fill="#C4E9FF" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12.5" font-weight="600">Logcat Engine</text>
+
+      <rect x="386" y="0" width="102" height="30" rx="15" fill="#5D1B35"/>
+      <text x="437" y="20" text-anchor="middle" fill="#FFD9E2" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12.5" font-weight="600">14 Palettes</text>
+    </g>
+  </g>
+</svg>

@@ -25,15 +25,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
           cache: gradle
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Accept Android SDK licenses & verify SDK 36.1
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null || true
+            "$SDKMANAGER" "platforms;android-36.1" "build-tools;36.0.0" || true
+          fi
+
+      - name: Ensure Gradle Wrapper is ready
+        run: |
+          if [ ! -f ./gradlew ] || [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            gradle wrapper --gradle-version 9.3.1
+          fi
+          chmod +x gradlew
 
       - name: Prepare debug keystore for CI
         run: |
@@ -44,10 +57,10 @@ jobs:
           fi
 
       - name: Run unit & Robolectric tests
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+        run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
 
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --stacktrace
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
       - name: Build Release APK (when keystore secret is configured)
         env:
@@ -58,7 +71,7 @@ jobs:
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
-            ./gradlew :app:assembleRelease --stacktrace
+            ./gradlew :app:assembleRelease --no-daemon --stacktrace
           else
             echo "KEYSTORE_BASE64 secret not set; skipping signed release build (Debug APK already built)."
           fi
@@ -91,7 +104,7 @@ jobs:
 
           - Targets **Android 17** & **Honor MagicOS 11**
           - Guided 3-step Wireless Debugging setup with notification gate & auto-redirect
-          - Material 3 Expressive UI & spring motion inspired by Orion Store
+          - Material 3 Expressive UI, 14 palettes, 4 surface modes & spring motion inspired by Orion Store
           - Crash-proof Background Debug & Rolling `.log` / `.txt` Export System
           EOF
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
