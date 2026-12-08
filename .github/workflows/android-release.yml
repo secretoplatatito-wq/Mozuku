@@ -81,18 +81,23 @@ jobs:
 
       - name: Publish GitHub Release (on tag push or manual tag input)
         if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.release_tag != ''
-        uses: softprops/action-github-release@v2
-        with:
-          tag_name: ${{ github.event.inputs.release_tag || github.ref_name }}
-          name: Mozuku ${{ github.event.inputs.release_tag || github.ref_name }}
-          body: |
-            ## Mozuku APK Release
-            **Made by `secrettoplatatito-wq` / `Yuangames77`**
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event.inputs.release_tag || github.ref_name }}
+        run: |
+          cat << 'EOF' > release-notes.md
+          ## Mozuku APK Release
+          **Made by `secrettoplatatito-wq` / `Yuangames77`**
 
-            - Targets **Android 17** & **Honor MagicOS 11**
-            - Guided 3-step Wireless Debugging setup with notification gate & auto-redirect
-            - Material 3 Expressive UI & spring motion inspired by Orion Store
-            - Crash-proof Background Debug & Rolling `.log` / `.txt` Export System
-          files: dist-apks/*.apk
-          draft: false
-          prerelease: false
+          - Targets **Android 17** & **Honor MagicOS 11**
+          - Guided 3-step Wireless Debugging setup with notification gate & auto-redirect
+          - Material 3 Expressive UI & spring motion inspired by Orion Store
+          - Crash-proof Background Debug & Rolling `.log` / `.txt` Export System
+          EOF
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" dist-apks/*.apk --clobber
+          else
+            gh release create "$RELEASE_TAG" dist-apks/*.apk \
+              --title "Mozuku $RELEASE_TAG" \
+              --notes-file release-notes.md
+          fi
