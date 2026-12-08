@@ -1,0 +1,6 @@
+{
+  "name": "Mozuku",
+  "description": "Material 3 Expressive Shizuku fork targeting Android 17 and MagicOS 11 with guided setup and crash-proof debug logging",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,91 @@
+name: Mozuku Android CI & APK Release
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional tag name to publish a GitHub Release (e.g. v1.0.0)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    name: Build APK & Run Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Run unit & Robolectric tests
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
+      - name: Build Debug APK
+        run: ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Decode optional Release Keystore
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > my-upload-key.jks
+
+      - name: Build Release APK (when keystore secret is configured)
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease --stacktrace
+
+      - name: Collect built APKs
+        run: |
+          mkdir -p dist-apks
+          cp app/build/outputs/apk/debug/*.apk dist-apks/ || true
+          if [ -d app/build/outputs/apk/release ]; then
+            cp app/build/outputs/apk/release/*.apk dist-apks/ || true
+          fi
+          ls -lh dist-apks/
+
+      - name: Upload APK Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mozuku-apks
+          path: dist-apks/*.apk
+          retention-days: 30
+
+      - name: Publish GitHub Release (on tag push or manual tag input)
+        if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.release_tag != ''
+        uses: softprops/action-github-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.release_tag || github.ref_name }}
+          name: Mozuku ${{ github.event.inputs.release_tag || github.ref_name }}
+          body: |
+            ## Mozuku APK Release
+            **Made by `secrettoplatatito-wq` / `Yuangames77`**
+
+            - Targets **Android 17** & **Honor MagicOS 11**
+            - Guided 3-step Wireless Debugging setup with notification gate & auto-redirect
+            - Material 3 Expressive UI & spring motion inspired by Orion Store
+            - Crash-proof Background Debug & Rolling `.log` / `.txt` Export System
+          files: dist-apks/*.apk
+          draft: false
+          prerelease: false

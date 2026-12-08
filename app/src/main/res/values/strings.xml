@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Mozuku</string>
+    <string name="creator_attribution">Made by secrettoplatatito-wq / Yuangames77</string>
+    <string name="notif_channel_pairing_name">Wireless Debugging Pairing</string>
+    <string name="notif_channel_pairing_desc">Detects Android 17 &amp; MagicOS 11 Wireless Debugging pairing services and redirects back to Mozuku</string>
+    <string name="notif_channel_service_name">Mozuku Core Service</string>
+    <string name="notif_channel_service_desc">Shows live status of the Mozuku Binder &amp; Wireless Debugging engine</string>
+    <string name="debug_log_share_title">Export Mozuku Debug Log</string>
+    <string name="cd_mozuku_logo">Mozuku emblem logo</string>
+</resources>
