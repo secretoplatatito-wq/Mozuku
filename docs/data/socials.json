@@ -1,0 +1,44 @@
+{
+  "updatedAt": "2026-12-08T12:00:00Z",
+  "developer": {
+    "name": "Yuan",
+    "alias": "Yuangames77",
+    "githubHandle": "secretoplatatito-wq",
+    "avatarUrl": "https://github.com/secretoplatatito-wq.png",
+    "primaryEmail": "Yuangamesepic@gmail.com",
+    "secondaryEmail": "Cyberrobotyuanx@gmail.com"
+  },
+  "tiktokMain": {
+    "label": "Main TikTok",
+    "initialHandle": "@yuani.nani",
+    "handle": "@yuani.nani",
+    "displayName": "Yuan (Main)",
+    "url": "https://www.tiktok.com/@yuani.nani?_r=1&_t=ZS-9C3TgLjBFTQ",
+    "avatarUrl": "https://github.com/secretoplatatito-wq.png",
+    "lastVerified": "2026-12-08T12:00:00Z"
+  },
+  "tiktokAlt": {
+    "label": "Alt TikTok (Auto-Synced)",
+    "initialHandle": "@retroplasm1",
+    "handle": "@retroplasm1",
+    "displayName": "RetroPlasm (Alt)",
+    "url": "https://www.tiktok.com/@retroplasm1?_r=1&_t=ZS-9C3TRpujgEH",
+    "avatarUrl": "https://github.com/secretoplatatito-wq.png",
+    "lastVerified": "2026-12-08T12:00:00Z"
+  },
+  "youtubeMain": {
+    "label": "Main YouTube",
+    "handle": "@yuangames77epic",
+    "displayName": "Yuangames77",
+    "url": "https://youtube.com/@yuangames77epic?si=BUjBJvQngbLcdzy7",
+    "avatarUrl": "https://github.com/secretoplatatito-wq.png"
+  },
+  "githubRepo": {
+    "owner": "secretoplatatito-wq",
+    "repo": "Mozuku",
+    "url": "https://github.com/secretoplatatito-wq/Mozuku",
+    "releasesUrl": "https://github.com/secretoplatatito-wq/Mozuku/releases/latest",
+    "packageId": "com.aistudio.mozuku.k7m9xp",
+    "license": "Apache-2.0"
+  }
+}

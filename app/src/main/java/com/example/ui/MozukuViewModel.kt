@@ -28,9 +28,12 @@ import com.example.service.InstalledAppItem
 import com.example.service.MozukuAdbEngine
 import com.example.service.MozukuCoreStatus
 import com.example.service.MozukuServiceBridge
+import com.example.service.MozukuServiceDoctor
 import com.example.service.MozukuServiceSnapshot
+import com.example.service.MozukuWatchdogManager
 import com.example.service.PackageRepository
 import com.example.service.SelfTestCaseResult
+import com.example.service.ServiceDoctorCheck
 import com.example.ui.theme.SpringPreset
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -85,6 +88,10 @@ data class MozukuUiState(
     val developerStepConfirmed: Boolean = false,
     val onboardingCompleted: Boolean = false,
     val authorizedPackages: Set<String> = emptySet(),
+    val packageScopes: Map<String, Set<String>> = emptyMap(),
+    val watchdogEnabled: Boolean = true,
+    val doctorChecks: List<ServiceDoctorCheck> = emptyList(),
+    val rootAvailable: Boolean = false,
     val installedApps: List<InstalledAppItem> = emptyList(),
     val isLoadingApps: Boolean = false,
     val appSearchQuery: String = "",
@@ -92,7 +99,7 @@ data class MozukuUiState(
     val selectedLogFilter: LogLevel? = null,
     val logSearchQuery: String = "",
     val autoScrollLogs: Boolean = true,
-    val lastCommandOutput: String = "Ready. Try: env, appinfo, memory, selftest, sfx, vault, help",
+    val lastCommandOutput: String = "Ready. Try: env, adb, shizuku, binder, appinfo, memory, selftest, sfx, vault, help",
     val lastAppRunOutput: String = "Tap any system screen or installed app below to test-launch with live logging.",
     val isRunningCommand: Boolean = false,
     val selfTestResults: List<SelfTestCaseResult> = emptyList(),
@@ -107,7 +114,7 @@ data class MozukuUiState(
     val compactLayout: Boolean = false,
     val autoRedirectOnPair: Boolean = true,
     val sfxEnabled: Boolean = true,
-    val sfxVolume: Float = 0.72f,
+    val sfxVolume: Float = 0.78f,
     val sfxPitchScale: Float = 1.0f,
     val motionSpeed: Float = 1.0f,
     val cardCornerDp: Float = 28f,
@@ -157,7 +164,14 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             prefsRepo.preferencesFlow.collect { prefs ->
                 MozukuSfxEngine.configure(prefs.sfxEnabled, prefs.sfxVolume, prefs.sfxPitchScale)
+                MozukuWatchdogManager.syncState(appContext, prefs.watchdogEnabled)
                 _uiState.update { current ->
+                    val doctor = MozukuServiceDoctor.runDiagnosis(
+                        appContext,
+                        current.env,
+                        current.service,
+                        prefs.watchdogEnabled,
+                    )
                     current.copy(
                         devUnlocked = prefs.devUnlocked,
                         devFailedAttempts = prefs.devFailedAttempts,
@@ -165,6 +179,10 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
                         username = prefs.username,
                         birthdayMillis = prefs.birthdayMillis,
                         authorizedPackages = prefs.authorizedPackages,
+                        packageScopes = prefs.packageScopes,
+                        watchdogEnabled = prefs.watchdogEnabled,
+                        doctorChecks = doctor,
+                        rootAvailable = MozukuServiceDoctor.isRootBinaryPresent(),
                         surfaceMode = prefs.surfaceMode,
                         selectedPaletteIndex = prefs.selectedPaletteIndex,
                         useWallpaperColors = prefs.useWallpaperColors,
@@ -190,8 +208,15 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
                 _uiState.update { current ->
                     val autoReady = svc.status == MozukuCoreStatus.PAIRED_REDIRECTING ||
                         svc.status == MozukuCoreStatus.RUNNING
+                    val doctor = MozukuServiceDoctor.runDiagnosis(
+                        appContext,
+                        current.env,
+                        svc,
+                        current.watchdogEnabled,
+                    )
                     current.copy(
                         service = svc,
+                        doctorChecks = doctor,
                         activeTab = if (svc.status == MozukuCoreStatus.PAIRED_REDIRECTING) MozukuTab.HOME else current.activeTab,
                         onboardingCompleted = current.onboardingCompleted || autoReady,
                     )
@@ -535,6 +560,58 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
             }
             MozukuAdbEngine.syncAuthorizedPackages(appContext, nextSet)
             MozukuLog.i("AppAuth", "Package $packageName authorization -> $authorized")
+        }
+    }
+
+    fun togglePackageScope(packageName: String, scopeId: String) {
+        viewModelScope.launch {
+            prefsRepo.togglePackageScope(packageName, scopeId)
+            val currentMap = _uiState.value.packageScopes.toMutableMap()
+            val curSet = currentMap[packageName]?.toMutableSet()
+                ?: com.example.data.AppApiScope.ALL_IDS.toMutableSet()
+            if (curSet.contains(scopeId)) {
+                if (curSet.size > 1) curSet.remove(scopeId)
+            } else {
+                curSet.add(scopeId)
+            }
+            currentMap[packageName] = curSet
+            MozukuAdbEngine.syncPackageScopes(appContext, currentMap)
+            MozukuSfxEngine.play(UiSfxPreset.SPRING_SNAP)
+            MozukuLog.i("AppAuth", "Updated $packageName scopes -> ${curSet.sorted().joinToString(",")}")
+        }
+    }
+
+    fun toggleWatchdog(enabled: Boolean) {
+        viewModelScope.launch {
+            prefsRepo.setWatchdogEnabled(enabled)
+            MozukuWatchdogManager.syncState(appContext, enabled)
+            MozukuSfxEngine.play(UiSfxPreset.SPRING_SNAP)
+            MozukuLog.i("Watchdog", "Auto-recovery Watchdog -> $enabled")
+            _uiState.update {
+                it.copy(
+                    toastMessage = if (enabled) "Auto-Recovery Watchdog enabled" else "Watchdog paused",
+                )
+            }
+        }
+    }
+
+    fun startViaRoot() {
+        viewModelScope.launch {
+            val out = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                MozukuServiceDoctor.startViaRoot(appContext, _uiState.value.authorizedPackages)
+            }
+            val msg = out.getOrElse { it.message ?: "Root launch failed" }
+            MozukuServiceBridge.refreshBinderStatus()
+            _uiState.update { it.copy(toastMessage = msg) }
+        }
+    }
+
+    fun buildUsbAdbShellCommand(): String = MozukuServiceDoctor.buildUsbAdbCommand(appContext)
+
+    fun openBatteryOptimizationSettings(): Intent {
+        MozukuLog.i("SettingsIntent", "Opening Ignore Battery Optimization Settings")
+        return Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     }
 

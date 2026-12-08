@@ -7,6 +7,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +28,7 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +50,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import com.example.data.AppApiScope
 import com.example.service.InstalledAppItem
 import com.example.ui.AppsSectionTab
 import com.example.ui.MozukuUiState
@@ -248,6 +252,7 @@ fun AuthorizedAppsScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(visibleApps, key = { it.packageName }) { app ->
+                        val activeScopes = uiState.packageScopes[app.packageName] ?: AppApiScope.ALL_IDS
                         AppAuthorizationRow(
                             modifier = Modifier.animateItem(
                                 fadeInSpec = spring(stiffness = Spring.StiffnessMediumLow),
@@ -258,8 +263,12 @@ fun AuthorizedAppsScreen(
                             ),
                             app = app,
                             isAuthorized = app.packageName in uiState.authorizedPackages,
+                            activeScopes = activeScopes,
                             onToggle = { checked ->
                                 viewModel.togglePackageAuthorized(app.packageName, checked)
+                            },
+                            onToggleScope = { scopeId ->
+                                viewModel.togglePackageScope(app.packageName, scopeId)
                             },
                         )
                     }
@@ -283,11 +292,14 @@ fun AuthorizedAppsScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AppAuthorizationRow(
     app: InstalledAppItem,
     isAuthorized: Boolean,
+    activeScopes: Set<String>,
     onToggle: (Boolean) -> Unit,
+    onToggleScope: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val bitmap = remember(app.packageName) {
@@ -309,60 +321,80 @@ private fun AppAuthorizationRow(
         },
         onClick = { onToggle(!isAuthorized) },
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            if (bitmap != null) {
-                Image(
-                    bitmap = bitmap,
-                    contentDescription = "${app.appName} icon",
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(14.dp)),
-                )
-            } else {
-                Icon(
-                    imageVector = Icons.Rounded.Apps,
-                    contentDescription = null,
-                    modifier = Modifier.size(44.dp),
-                )
-            }
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Text(
-                    text = app.appName,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = "${app.packageName} • v${app.versionName}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (app.hasShizukuProvider) {
-                    ExpressivePillChip(
-                        text = "Shizuku Client",
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                if (bitmap != null) {
+                    Image(
+                        bitmap = bitmap,
+                        contentDescription = "${app.appName} icon",
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(14.dp)),
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Rounded.Apps,
+                        contentDescription = null,
+                        modifier = Modifier.size(44.dp),
                     )
                 }
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = app.appName,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = "${app.packageName} • v${app.versionName}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (app.hasShizukuProvider) {
+                        ExpressivePillChip(
+                            text = "Shizuku Client",
+                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        )
+                    }
+                }
+
+                Switch(
+                    checked = isAuthorized,
+                    onCheckedChange = onToggle,
+                    modifier = Modifier.testTag("switch_${app.packageName}"),
+                )
             }
 
-            Switch(
-                checked = isAuthorized,
-                onCheckedChange = onToggle,
-                modifier = Modifier.testTag("switch_${app.packageName}"),
-            )
+            if (isAuthorized) {
+                FlowRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    AppApiScope.entries.forEach { scope ->
+                        FilterChip(
+                            selected = activeScopes.contains(scope.id),
+                            onClick = { onToggleScope(scope.id) },
+                            label = { Text(scope.label, style = MaterialTheme.typography.labelSmall) },
+                        )
+                    }
+                }
+            }
         }
     }
 }

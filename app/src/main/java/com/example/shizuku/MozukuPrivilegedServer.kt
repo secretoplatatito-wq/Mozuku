@@ -201,6 +201,43 @@ object MozukuPrivilegedServer {
         return pkgs.any { it in authorized }
     }
 
+    private fun isScopeAllowed(uid: Int, scopeId: String): Boolean {
+        if (uid == 0 || uid == 2000 || uid == Process.myUid()) return true
+        if (!isUidAuthorized(uid)) return false
+        val pm = FrameworkCompat.getPackageManager() ?: return true
+        val pkgs = FrameworkCompat.getPackagesForUid(pm, uid)
+        if (pkgs.contains(mozukuPackageName)) return true
+
+        val am = FrameworkCompat.getActivityManager()
+        val scopeLines = ArrayList<String>()
+        if (am != null) {
+            runCatching {
+                val res = FrameworkCompat.callExternalProvider(
+                    am = am,
+                    authority = "$mozukuPackageName.shizuku_auth",
+                    method = MozukuAuthBridge.METHOD_GET_PACKAGE_SCOPES,
+                    arg = null,
+                    extras = null,
+                )
+                res?.getStringArrayList(MozukuAuthBridge.EXTRA_SCOPES)?.let { scopeLines.addAll(it) }
+            }
+        }
+        runCatching {
+            val f = File(MozukuAuthBridge.SCOPES_FILE_PATH)
+            if (f.exists()) scopeLines.addAll(f.readLines())
+        }
+        for (line in scopeLines) {
+            val idx = line.indexOf('=')
+            if (idx <= 0) continue
+            val pkg = line.substring(0, idx).trim()
+            if (pkgs.contains(pkg)) {
+                val allowed = line.substring(idx + 1).split(',').map { it.trim() }.toSet()
+                return allowed.contains(scopeId)
+            }
+        }
+        return true // Default all scopes allowed when user hasn't restricted a specific app
+    }
+
     private fun packageForUid(uid: Int): String {
         val pm = FrameworkCompat.getPackageManager() ?: return "uid:$uid"
         return FrameworkCompat.getPackagesForUid(pm, uid).firstOrNull() ?: "uid:$uid"
@@ -257,8 +294,8 @@ object MozukuPrivilegedServer {
             dir: String?,
         ): IRemoteProcess {
             val callingUid = Binder.getCallingUid()
-            if (!isUidAuthorized(callingUid)) {
-                throw SecurityException("Caller uid=$callingUid is not authorized in Mozuku")
+            if (!isScopeAllowed(callingUid, "shell")) {
+                throw SecurityException("Caller uid=$callingUid lacks Mozuku 'shell' API scope")
             }
             val safeCmd = cmd?.map { it }?.toTypedArray() ?: arrayOf("/system/bin/sh")
             val pb = ProcessBuilder(*safeCmd)
@@ -297,7 +334,7 @@ object MozukuPrivilegedServer {
         @SuppressLint("PrivateApi")
         override fun setSystemProperty(key: String?, value: String?) {
             val callingUid = Binder.getCallingUid()
-            if (!isUidAuthorized(callingUid)) throw SecurityException("Unauthorized")
+            if (!isScopeAllowed(callingUid, "settings")) throw SecurityException("Missing Mozuku 'settings' scope")
             runCatching {
                 val cls = Class.forName("android.os.SystemProperties")
                 cls.getMethod("set", String::class.java, String::class.java)
@@ -639,7 +676,7 @@ object MozukuUserServiceRunner {
                 reply?.getParcelable("moe.shizuku.privileged.api.intent.extra.BINDER", BinderContainer::class.java)
             } else {
                 @Suppress("DEPRECATION")
-                reply?.getParcelable("moe.shizuku.privileged.api.intent.extra.BINDER") as? BinderContainer
+                reply?.getParcelable("moe.shizuku.privileged.api.intent.extra.BINDER")
             }
             val serverBinder = container?.binder ?: error("No live Shizuku server binder")
             val service = IShizukuService.Stub.asInterface(serverBinder)
@@ -719,20 +756,50 @@ internal object FrameworkCompat {
         }.getOrDefault(PackageManager.PERMISSION_DENIED)
     }
 
+    private fun extractCompatList(container: Any?): List<*> {
+        if (container == null) return emptyList<Any>()
+        if (container is List<*>) return container
+        // Android 12–17 ParceledListSlice & PackageInfoList multi-strategy extraction
+        runCatching {
+            val list = container.javaClass.getMethod("getList").invoke(container) as? List<*>
+            if (list != null) return list
+        }
+        for (fieldName in listOf("mList", "list", "mItems", "items")) {
+            runCatching {
+                val f = container.javaClass.getDeclaredField(fieldName).apply { isAccessible = true }
+                val list = f.get(container) as? List<*>
+                if (list != null) return list
+            }
+        }
+        return emptyList<Any>()
+    }
+
     fun queryShizukuProviders(pm: Any): List<ProviderInfo> {
         return runCatching {
-            val method = pm.javaClass.methods.firstOrNull {
-                it.name == "queryContentProviders" && it.parameterTypes.size == 3
-            } ?: return@runCatching emptyList()
-            val arg2: Any = if (method.parameterTypes[2] == Long::class.javaPrimitiveType) 0L else 0
-            val slice = method.invoke(pm, null, 0, arg2) ?: return@runCatching emptyList()
-            @Suppress("UNCHECKED_CAST")
-            val list = slice.javaClass.getMethod("getList").invoke(slice) as? List<ProviderInfo>
-                ?: emptyList()
-            list.filter { info ->
-                val auth = info.authority ?: ""
-                auth.endsWith(".shizuku") || info.name == "rikka.shizuku.ShizukuProvider"
+            val candidates = pm.javaClass.methods.filter {
+                it.name == "queryContentProviders" && it.parameterTypes.size in 3..4
             }
+            for (method in candidates) {
+                val params = method.parameterTypes
+                val args = arrayOfNulls<Any?>(params.size)
+                for (i in params.indices) {
+                    args[i] = when {
+                        params[i] == String::class.java -> null
+                        params[i] == Int::class.javaPrimitiveType -> 0
+                        params[i] == Long::class.javaPrimitiveType -> 0L
+                        else -> null
+                    }
+                }
+                val slice = runCatching { method.invoke(pm, *args) }.getOrNull() ?: continue
+                val list = extractCompatList(slice).filterIsInstance<ProviderInfo>()
+                if (list.isNotEmpty()) {
+                    return@runCatching list.filter { info ->
+                        val auth = info.authority ?: ""
+                        auth.endsWith(".shizuku") || info.name == "rikka.shizuku.ShizukuProvider"
+                    }
+                }
+            }
+            emptyList()
         }.getOrDefault(emptyList())
     }
 

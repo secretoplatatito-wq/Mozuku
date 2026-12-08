@@ -113,7 +113,7 @@ object MozukuAdbEngine {
                 error("Could not connect to Wireless Debugging. Make sure Wireless Debugging is ON and 'mozuku' is paired.")
             }
 
-            val endpoint = "${manager.hostAddress ?: knownHost ?: "127.0.0.1"}"
+            val endpoint = manager.hostAddress ?: knownHost ?: "127.0.0.1"
             MozukuLog.i(TAG, "ADB-over-TLS connected! host=$endpoint (identity=$ADB_DEVICE_NAME)")
             "Connected to ADB-over-TLS ($endpoint)"
         }.onFailure { err ->
@@ -228,6 +228,22 @@ object MozukuAdbEngine {
             runShellCommand(
                 context,
                 "printf '$pkgList\n' > ${MozukuAuthBridge.AUTH_FILE_PATH}",
+                timeoutMs = 2000L,
+            )
+        }
+    }
+
+    fun syncPackageScopes(context: Context, scopesMap: Map<String, Set<String>>) {
+        val manager = getManager(context)
+        if (!manager.isConnected) return
+        val lines = scopesMap.entries
+            .filter { it.key.isNotBlank() && it.value.isNotEmpty() }
+            .joinToString("\\n") { "${it.key}=${it.value.sorted().joinToString(",")}" }
+            .replace("'", "")
+        runCatching {
+            runShellCommand(
+                context,
+                "printf '$lines\n' > ${MozukuAuthBridge.SCOPES_FILE_PATH}",
                 timeoutMs = 2000L,
             )
         }

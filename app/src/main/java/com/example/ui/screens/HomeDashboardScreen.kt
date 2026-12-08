@@ -1,5 +1,10 @@
 package com.example.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -22,8 +27,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Error
+import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
@@ -42,16 +51,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.service.DoctorSeverity
 import com.example.service.MozukuCoreStatus
 import com.example.ui.MozukuTab
 import com.example.ui.MozukuUiState
@@ -74,6 +86,7 @@ fun HomeDashboardScreen(
     viewModel: MozukuViewModel,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
     val env = uiState.env
     val service = uiState.service
     val isBinderLive = service.shizukuBinderActive
@@ -503,6 +516,128 @@ fun HomeDashboardScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    }
+                }
+            }
+
+            // Service Doctor, Watchdog & Root/USB Activation Card
+            ExpressiveSpringCard(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            ) {
+                val okCount = uiState.doctorChecks.count { it.severity == DoctorSeverity.OK }
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.HealthAndSafety,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.secondary,
+                            )
+                            Column {
+                                Text(
+                                    text = "Service Doctor & Watchdog",
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                Text(
+                                    text = "$okCount/${uiState.doctorChecks.size} checks healthy • Quick Settings Tile ready",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        Switch(
+                            checked = uiState.watchdogEnabled,
+                            onCheckedChange = { viewModel.toggleWatchdog(it) },
+                            modifier = Modifier.testTag("watchdog_toggle_switch"),
+                        )
+                    }
+
+                    uiState.doctorChecks.take(4).forEach { check ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(
+                                imageVector = when (check.severity) {
+                                    DoctorSeverity.OK -> Icons.Rounded.CheckCircle
+                                    DoctorSeverity.WARN -> Icons.Rounded.Warning
+                                    DoctorSeverity.ACTION_REQUIRED -> Icons.Rounded.Error
+                                },
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                                tint = when (check.severity) {
+                                    DoctorSeverity.OK -> MaterialTheme.colorScheme.secondary
+                                    DoctorSeverity.WARN -> MaterialTheme.colorScheme.tertiary
+                                    DoctorSeverity.ACTION_REQUIRED -> MaterialTheme.colorScheme.error
+                                },
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(text = check.title, style = MaterialTheme.typography.labelLarge)
+                                Text(
+                                    text = check.detail,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            if (check.actionLabel != null && check.actionKey != null) {
+                                FilledTonalButton(
+                                    onClick = {
+                                        when (check.actionKey) {
+                                            "device_info" -> runCatching { context.startActivity(viewModel.openDeviceInfoSettings()) }
+                                            "dev_options" -> runCatching { context.startActivity(viewModel.openDeveloperOptionsSettings()) }
+                                            "start_bridge" -> viewModel.completeSetupAndStart()
+                                            "battery_settings" -> runCatching { context.startActivity(viewModel.openBatteryOptimizationSettings()) }
+                                            "notif_settings" -> runCatching { context.startActivity(viewModel.openAppNotificationSettings()) }
+                                            "start_root" -> viewModel.startViaRoot()
+                                            else -> viewModel.refreshBinderStatus()
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(12.dp),
+                                ) {
+                                    Text(check.actionLabel, style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                val cmd = viewModel.buildUsbAdbShellCommand()
+                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                cm.setPrimaryClip(ClipData.newPlainText("Mozuku ADB Start Command", cmd))
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(14.dp),
+                        ) {
+                            Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Copy USB ADB Cmd")
+                        }
+                        if (uiState.rootAvailable) {
+                            FilledTonalButton(
+                                onClick = { viewModel.startViaRoot() },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(14.dp),
+                            ) {
+                                Text("Root (su) Start")
+                            }
+                        }
                     }
                 }
             }

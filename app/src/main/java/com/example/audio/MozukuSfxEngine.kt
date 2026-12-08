@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import java.util.concurrent.Executors
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.roundToInt
@@ -22,13 +23,13 @@ enum class UiSfxPreset(
     val defaultFreqHz: Float,
     val defaultDurationMs: Int,
 ) {
-    EXPRESSIVE_POP("pop", "Expressive Pop", "Crisp Orion pill tap", 680f, 55),
-    SPRING_SNAP("spring", "Spring Snap", "Bouncy switch & card morph", 520f, 80),
-    NAV_WHOOSH("nav", "Nav Glide", "Soft dual-tone tab shift", 420f, 95),
-    SUCCESS_CHIME("chime", "Success Chime", "Major triad harmonic bloom", 784f, 220),
-    SCALLOP_SPARKLE("sparkle", "Scallop Sparkle", "High crystalline studio sparkle", 1120f, 160),
-    WARNING_THUD("error", "Denied Thud", "Double pulse warning alert", 190f, 180),
-    SELF_DESTRUCT_SIREN("destruct", "Self-Destruct Alert", "Descending developer lockout sweep", 720f, 340),
+    EXPRESSIVE_POP("pop", "Expressive Pop", "Crisp pill tap", 680f, 70),
+    SPRING_SNAP("spring", "Spring Snap", "Bouncy switch & card morph", 520f, 90),
+    NAV_WHOOSH("nav", "Nav Glide", "Soft dual-tone tab shift", 420f, 105),
+    SUCCESS_CHIME("chime", "Success Chime", "Major triad harmonic bloom", 784f, 240),
+    SCALLOP_SPARKLE("sparkle", "Scallop Sparkle", "High crystalline studio sparkle", 1120f, 180),
+    WARNING_THUD("error", "Denied Thud", "Double pulse warning alert", 190f, 200),
+    SELF_DESTRUCT_SIREN("destruct", "Self-Destruct Alert", "Descending developer lockout sweep", 720f, 360),
 }
 
 enum class SynthWaveform(val label: String) {
@@ -38,21 +39,29 @@ enum class SynthWaveform(val label: String) {
 }
 
 /**
- * Zero-asset synthesized UI sound effect engine inspired by romainsimon/uisfx & Orion Store.
- * Generates 44.1 kHz 16-bit PCM micro-envelopes on a background dispatcher with minimal latency.
+ * Zero-asset synthesized UI sound effect engine generating 44.1 kHz 16-bit PCM micro-envelopes.
+ *
+ * Uses USAGE_MEDIA / CONTENT_TYPE_MUSIC with MODE_STREAM + trailing HAL flush padding so SFX
+ * play crisply even when the device ringer/notifications bell is muted (vibrate/silent mode) and
+ * never clip on short duration envelopes on Android 16/17 / MagicOS 11 HALs.
  */
 object MozukuSfxEngine {
     private const val SAMPLE_RATE = 44100
-    private val sfxScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val sfxExecutor = Executors.newFixedThreadPool(2)
+    private val sfxScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Volatile
     var enabled: Boolean = true
 
     @Volatile
-    var masterVolume: Float = 0.72f
+    var masterVolume: Float = 0.78f
 
     @Volatile
     var pitchScale: Float = 1.0f
+
+    @Volatile
+    var lastPlaybackStatus: String = "Ready"
+        private set
 
     fun configure(enabled: Boolean, volume: Float, pitchScale: Float) {
         this.enabled = enabled
@@ -62,13 +71,14 @@ object MozukuSfxEngine {
 
     fun play(preset: UiSfxPreset, force: Boolean = false) {
         if (!force && (!enabled || masterVolume <= 0.01f)) return
-        val vol = if (force) masterVolume.coerceAtLeast(0.55f) else masterVolume
+        val vol = if (force) masterVolume.coerceAtLeast(0.65f) else masterVolume.coerceAtLeast(0.1f)
         val pitch = pitchScale
         sfxScope.launch {
             runCatching {
                 val samples = synthesizePreset(preset, vol, pitch)
-                playPcmStatic(samples)
+                playPcmStream(samples, preset.id)
             }.onFailure {
+                lastPlaybackStatus = "Error: ${it.message}"
                 MozukuLog.recordSilentError("SfxEngine", "play(${preset.id})", it)
             }
         }
@@ -80,9 +90,9 @@ object MozukuSfxEngine {
         durationMs: Int,
         volume: Float = masterVolume,
     ) {
-        val clampedVol = volume.coerceIn(0.05f, 1f)
+        val clampedVol = volume.coerceIn(0.15f, 1f)
         val clampedFreq = frequencyHz.coerceIn(100f, 2400f)
-        val clampedDur = durationMs.coerceIn(30, 600)
+        val clampedDur = durationMs.coerceIn(50, 600)
         sfxScope.launch {
             runCatching {
                 val samples = synthesizeTone(
@@ -92,12 +102,13 @@ object MozukuSfxEngine {
                     durationMs = clampedDur,
                     volume = clampedVol,
                 )
-                playPcmStatic(samples)
+                playPcmStream(samples, "custom_${waveform.name}")
                 MozukuLog.d(
                     "SfxEngine",
                     "Custom synth ${waveform.label} @ ${clampedFreq.roundToInt()}Hz (${clampedDur}ms)"
                 )
             }.onFailure {
+                lastPlaybackStatus = "Error: ${it.message}"
                 MozukuLog.recordSilentError("SfxEngine", "playCustomSynth", it)
             }
         }
@@ -108,12 +119,17 @@ object MozukuSfxEngine {
             ?: return "AudioManager unavailable"
         val musicVol = am.getStreamVolume(AudioManager.STREAM_MUSIC)
         val musicMax = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        val ringer = when (am.ringerMode) {
+            AudioManager.RINGER_MODE_SILENT -> "Silent"
+            AudioManager.RINGER_MODE_VIBRATE -> "Vibrate"
+            else -> "Normal"
+        }
         val minBuf = AudioTrack.getMinBufferSize(
             SAMPLE_RATE,
             AudioFormat.CHANNEL_OUT_MONO,
             AudioFormat.ENCODING_PCM_16BIT,
         )
-        return "SampleRate=${SAMPLE_RATE}Hz • MusicStream=$musicVol/$musicMax • MinBuf=${minBuf}B • Mode=${am.mode}"
+        return "Media=$musicVol/$musicMax • Ringer=$ringer • MinBuf=${minBuf}B • State=$lastPlaybackStatus"
     }
 
     fun synthesizePreset(
@@ -125,37 +141,37 @@ object MozukuSfxEngine {
             UiSfxPreset.EXPRESSIVE_POP -> synthesizeTone(
                 waveform = SynthWaveform.SINE,
                 startFreqHz = 520f * pitchScale,
-                endFreqHz = 920f * pitchScale,
-                durationMs = 55,
+                endFreqHz = 960f * pitchScale,
+                durationMs = 70,
                 volume = volume,
             )
             UiSfxPreset.SPRING_SNAP -> synthesizeTone(
                 waveform = SynthWaveform.TRIANGLE,
                 startFreqHz = 360f * pitchScale,
-                endFreqHz = 680f * pitchScale,
-                durationMs = 78,
+                endFreqHz = 720f * pitchScale,
+                durationMs = 90,
                 volume = volume,
             )
             UiSfxPreset.NAV_WHOOSH -> synthesizeTone(
                 waveform = SynthWaveform.SINE,
-                startFreqHz = 330f * pitchScale,
-                endFreqHz = 520f * pitchScale,
-                durationMs = 90,
-                volume = volume * 0.85f,
+                startFreqHz = 340f * pitchScale,
+                endFreqHz = 540f * pitchScale,
+                durationMs = 105,
+                volume = volume * 0.9f,
             )
             UiSfxPreset.SUCCESS_CHIME -> synthesizeArpeggio(
                 notesHz = listOf(523.25f * pitchScale, 659.25f * pitchScale, 783.99f * pitchScale),
-                noteDurationMs = 75,
+                noteDurationMs = 82,
                 volume = volume,
             )
             UiSfxPreset.SCALLOP_SPARKLE -> synthesizeArpeggio(
                 notesHz = listOf(880f * pitchScale, 1174.66f * pitchScale, 1567.98f * pitchScale),
-                noteDurationMs = 55,
-                volume = volume * 0.9f,
+                noteDurationMs = 64,
+                volume = volume * 0.92f,
             )
             UiSfxPreset.WARNING_THUD -> synthesizeArpeggio(
                 notesHz = listOf(220f * pitchScale, 155f * pitchScale),
-                noteDurationMs = 88,
+                noteDurationMs = 95,
                 volume = volume,
                 waveform = SynthWaveform.SOFT_SQUARE,
             )
@@ -163,7 +179,7 @@ object MozukuSfxEngine {
                 waveform = SynthWaveform.SOFT_SQUARE,
                 startFreqHz = 840f * pitchScale,
                 endFreqHz = 140f * pitchScale,
-                durationMs = 340,
+                durationMs = 360,
                 volume = volume,
             )
         }
@@ -184,10 +200,10 @@ object MozukuSfxEngine {
             val freq = startFreqHz + (endFreqHz - startFreqHz) * t
             phase += (2.0 * PI * freq) / SAMPLE_RATE
             val raw = sampleWave(waveform, phase)
-            val attack = (i / (SAMPLE_RATE * 0.005f)).coerceIn(0f, 1f)
-            val decay = exp((-4.5f * t).toDouble()).toFloat()
+            val attack = (i / (SAMPLE_RATE * 0.004f)).coerceIn(0f, 1f)
+            val decay = exp((-3.6f * t).toDouble()).toFloat()
             val env = attack * decay
-            val amp = (raw * env * volume * Short.MAX_VALUE * 0.72f).toInt()
+            val amp = (raw * env * volume * Short.MAX_VALUE * 0.85f).toInt()
                 .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
             buffer[i] = amp.toShort()
         }
@@ -230,32 +246,68 @@ object MozukuSfxEngine {
         }
     }
 
-    private fun playPcmStatic(samples: ShortArray) {
-        val byteLen = samples.size * 2
-        if (byteLen <= 0) return
-        val track = AudioTrack.Builder()
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build()
-            )
-            .setAudioFormat(
-                AudioFormat.Builder()
-                    .setSampleRate(SAMPLE_RATE)
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                    .build()
-            )
-            .setTransferMode(AudioTrack.MODE_STATIC)
-            .setBufferSizeInBytes(byteLen)
-            .build()
+    private fun playPcmStream(samples: ShortArray, label: String) {
+        if (samples.isEmpty()) return
+        sfxExecutor.execute {
+            var track: AudioTrack? = null
+            try {
+                // Append 140ms of silence so hardware audio HAL drains every sample cleanly
+                val padSamples = ShortArray(samples.size + (SAMPLE_RATE * 140) / 1000)
+                samples.copyInto(padSamples)
 
-        track.write(samples, 0, samples.size)
-        track.play()
-        val waitMs = ((samples.size * 1000L) / SAMPLE_RATE) + 60L
-        Thread.sleep(waitMs)
-        track.stop()
-        track.release()
+                val minBufBytes = AudioTrack.getMinBufferSize(
+                    SAMPLE_RATE,
+                    AudioFormat.CHANNEL_OUT_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT,
+                ).coerceAtLeast(4096)
+
+                val totalBytes = padSamples.size * 2
+                val bufferBytes = maxOf(minBufBytes * 2, totalBytes)
+
+                track = AudioTrack.Builder()
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                            .build()
+                    )
+                    .setAudioFormat(
+                        AudioFormat.Builder()
+                            .setSampleRate(SAMPLE_RATE)
+                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                            .build()
+                    )
+                    .setTransferMode(AudioTrack.MODE_STREAM)
+                    .setBufferSizeInBytes(bufferBytes)
+                    .build()
+
+                if (track.state != AudioTrack.STATE_INITIALIZED) {
+                    lastPlaybackStatus = "AudioTrack init failed (state=${track.state})"
+                    MozukuLog.w("SfxEngine", lastPlaybackStatus)
+                    return@execute
+                }
+
+                track.setVolume(AudioTrack.getMaxVolume())
+                track.play()
+
+                var offset = 0
+                while (offset < padSamples.size) {
+                    val written = track.write(padSamples, offset, padSamples.size - offset, AudioTrack.WRITE_BLOCKING)
+                    if (written <= 0) break
+                    offset += written
+                }
+
+                val durationMs = ((padSamples.size * 1000L) / SAMPLE_RATE) + 40L
+                Thread.sleep(durationMs)
+                lastPlaybackStatus = "Played '$label' (${samples.size} frames)"
+            } catch (t: Throwable) {
+                lastPlaybackStatus = "Playback error: ${t.message}"
+                MozukuLog.recordSilentError("SfxEngine", "playPcmStream($label)", t)
+            } finally {
+                runCatching { track?.stop() }
+                runCatching { track?.release() }
+            }
+        }
     }
 }

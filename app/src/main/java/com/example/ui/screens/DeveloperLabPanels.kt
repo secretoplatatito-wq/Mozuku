@@ -274,7 +274,16 @@ fun SfxTestingPanel(
                     valueRange = 0.6f..1.5f,
                 )
 
-                Text(text = MozukuSfxEngine.inspectAudioSystem(context), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                Text(
+                    text = MozukuSfxEngine.inspectAudioSystem(context),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+                Text(
+                    text = "Uses Media stream (works even in Silent/Vibrate ringer mode) — raise Media volume if muted.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
 

@@ -15,11 +15,14 @@ import kotlinx.coroutines.runBlocking
 
 object MozukuAuthBridge {
     const val AUTH_FILE_PATH = "/data/local/tmp/mozuku_auth.txt"
+    const val SCOPES_FILE_PATH = "/data/local/tmp/mozuku_scopes.txt"
     const val SERVER_LOG_PATH = "/data/local/tmp/mozuku_server.log"
 
     const val METHOD_GET_AUTHORIZED_PACKAGES = "getAuthorizedPackages"
     const val METHOD_SET_PACKAGE_AUTHORIZED = "setPackageAuthorized"
+    const val METHOD_GET_PACKAGE_SCOPES = "getPackageScopes"
     const val EXTRA_PACKAGES = "mozuku:authorized_packages"
+    const val EXTRA_SCOPES = "mozuku:package_scopes"
     const val EXTRA_PACKAGE_NAME = "mozuku:package_name"
     const val EXTRA_ALLOWED = "mozuku:allowed"
 
@@ -53,6 +56,15 @@ class MozukuAuthProvider : ContentProvider() {
                         MozukuAuthBridge.EXTRA_PACKAGES,
                         ArrayList((pkgs + ctx.packageName).sorted()),
                     )
+                }
+            }
+            MozukuAuthBridge.METHOD_GET_PACKAGE_SCOPES -> {
+                val scopes = runBlocking {
+                    runCatching { repo.preferencesFlow.first().packageScopes }.getOrDefault(emptyMap())
+                }
+                val serialized = scopes.entries.map { "${it.key}=${it.value.sorted().joinToString(",")}" }
+                Bundle().apply {
+                    putStringArrayList(MozukuAuthBridge.EXTRA_SCOPES, ArrayList(serialized))
                 }
             }
             MozukuAuthBridge.METHOD_SET_PACKAGE_AUTHORIZED -> {

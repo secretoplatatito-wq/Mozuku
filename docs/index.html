@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en" data-surface="dark" data-palette="orchid">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mozuku — Android 17 &amp; MagicOS 11 Utility | Yuan (Yuangames77)</title>
+  <meta name="description" content="Official Mozuku project showcase &amp; Google Play Developer Console website by Yuan (Yuangames77 / secrettoplatatito-wq). Built for Android 17 &amp; Honor MagicOS 11 with Material 3 Expressive motion." />
+  <meta name="author" content="Yuan (Yuangames77 / secrettoplatatito-wq)" />
+  <link rel="icon" type="image/png" href="assets/mozuku_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="m3e-ambient" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <header class="m3e-topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand-chip">
+        <img src="assets/mozuku_logo.png" alt="Mozuku Logo" class="brand-logo" />
+        <div class="brand-meta">
+          <span class="brand-name">Mozuku</span>
+          <span class="brand-sub">by Yuan • Yuangames77</span>
+        </div>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Primary Navigation">
+        <a href="#why">Why Mozuku</a>
+        <a href="#features">Features</a>
+        <a href="#yuan">About Yuan</a>
+        <a href="#github">GitHub</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+
+      <div class="theme-controls" role="group" aria-label="Surface &amp; Palette Switcher">
+        <button class="pill-btn" id="surfaceCycleBtn" title="Switch Surface Mode">
+          <span class="dot-indicator"></span>
+          <span id="surfaceLabel">Dark</span>
+        </button>
+        <button class="pill-btn secondary" id="paletteCycleBtn" title="Switch Expressive Palette">
+          <span id="paletteLabel">Orchid</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero Banner -->
+    <section class="hero-card m3e-reveal">
+      <div class="hero-content">
+        <div class="badge-row">
+          <span class="dual-badge"><span class="k">ANDROID</span><span class="v">17 / API 37 Ready</span></span>
+          <span class="dual-badge"><span class="k">OEM</span><span class="v alt">Honor MagicOS 11</span></span>
+          <span class="dual-badge"><span class="k">LICENSE</span><span class="v tert">Apache-2.0</span></span>
+        </div>
+        <h1 class="hero-title">
+          Cleaner Wireless Debugging.<br />
+          <span class="gradient-text">Material 3 Expressive.</span>
+        </h1>
+        <p class="hero-lead">
+          Mozuku is an open-source Android system utility forked from RikkaApps/Shizuku by
+          <strong>Yuan (Yuangames77)</strong> — engineered from the ground up to make Wireless Debugging pairing,
+          Android 17 package queries, Honor MagicOS 11 notifications, and UID-2000 Binder routing effortless.
+        </p>
+
+        <div class="hero-actions">
+          <a href="https://github.com/secretoplatatito-wq/Mozuku/releases/latest" target="_blank" rel="noopener" class="m3e-cta primary" id="latestReleaseBtn">
+            <span class="cta-icon">⬇</span>
+            <span id="latestReleaseLabel">Download Latest APK</span>
+          </a>
+          <a href="https://github.com/secretoplatatito-wq/Mozuku" target="_blank" rel="noopener" class="m3e-cta tonal">
+            <span>View GitHub Repo</span>
+          </a>
+          <a href="#yuan" class="m3e-cta outline">
+            <span>Meet Yuan &amp; Socials</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-emblem-stage" aria-hidden="true">
+        <div class="scallop-orbit">
+          <div class="scallop-shape"></div>
+          <img src="assets/mozuku_logo.png" alt="" class="hero-logo-img" />
+        </div>
+        <div class="kinetic-waves">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Wavy Expressive Divider -->
+    <div class="wavy-divider" aria-hidden="true"></div>
+
+    <!-- Why Yuan Built Mozuku -->
+    <section id="why" class="section-block m3e-reveal">
+      <div class="section-head">
+        <span class="section-kicker">THE STORY</span>
+        <h2>Why Yuan Built Mozuku</h2>
+        <p>Built out of real frustration with broken Wireless Debugging &amp; OEM background limits on modern Android.</p>
+      </div>
+
+      <div class="story-grid">
+        <article class="m3e-card story-highlight">
+          <div class="card-tag">REAL DEVICE PAIN POINTS SOLVED</div>
+          <h3>MagicOS 11 &amp; Android 17 Compatibility</h3>
+          <p>
+            On Android 17 and Honor MagicOS 11 devices, standard Wireless Debugging tools often stall during pairing discovery,
+            lose their notifications under strict OEM battery savers, or break when hidden package manager APIs evolve.
+          </p>
+          <p>
+            <strong>Yuan (Yuangames77)</strong> started Mozuku so power users and developers get an intuitive 3-step setup wizard,
+            real SPAKE2+TLS pairing labeled directly as <code>mozuku</code>, a built-in Service Doctor &amp; Watchdog,
+            and full real-time log exports without needing a PC.
+          </p>
+        </article>
+
+        <article class="m3e-card">
+          <div class="card-tag">EXPRESSIVE EXPERIENCE</div>
+          <h3>Spring Motion &amp; Tactile Feedback</h3>
+          <p>
+            Technical tools don't have to feel like 2015 terminal utilities. Mozuku pairs Material 3 Expressive spring physics,
+            14 curated palettes, 4 surface modes (Light, Dusk, Dark, OLED), wallpaper color extraction, and zero-asset synthesized UI sound effects.
+          </p>
+          <div class="mini-pills">
+            <span>14 Palettes</span>
+            <span>4 Surface Modes</span>
+            <span>Dynamic Color</span>
+            <span>Synthesized SFX</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Core Features Grid -->
+    <section id="features" class="section-block m3e-reveal">
+      <div class="section-head">
+        <span class="section-kicker">CAPABILITIES</span>
+        <h2>Mozuku Feature Suite</h2>
+        <p>Every subsystem built for reliability on Android 17, Honor MagicOS 11, and Shizuku-compatible client apps.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="m3e-card feature-item">
+          <div class="feat-icon">📡</div>
+          <h3>Real SPAKE2+TLS Wireless Pairing</h3>
+          <p>Automatic NsdManager mDNS discovery (<code>_adb-tls-pairing._tcp</code> &amp; <code>_adb-tls-connect._tcp</code>) with inline notification code entry, registering cleanly as <code>mozuku</code>.</p>
+        </div>
+
+        <div class="m3e-card feature-item">
+          <div class="feat-icon">🛡️</div>
+          <h3>UID-2000 Shizuku Binder &amp; Scopes</h3>
+          <p>Full <code>IShizukuService</code> API v13.5 compatibility, UserService spawning, one-tap permission prompts, and granular per-app scopes (Packages, Activity, AppOps, Settings, Shell).</p>
+        </div>
+
+        <div class="m3e-card feature-item">
+          <div class="feat-icon">🩺</div>
+          <h3>Service Doctor &amp; Auto-Watchdog</h3>
+          <p>Live diagnostics pinpoint Developer Options, MagicOS battery restrictions, notification state, and auto-recover the UID-2000 daemon if OEM power management stops it.</p>
+        </div>
+
+        <div class="m3e-card feature-item">
+          <div class="feat-icon">⚡</div>
+          <h3>Android 17+ Multi-Strategy PM Bridge</h3>
+          <p>Adaptive package and provider resolution across Android 12–17 API signatures, plus Quick Settings Tile control and dual Wireless ADB / Root (<code>su</code>) startup paths.</p>
+        </div>
+
+        <div class="m3e-card feature-item">
+          <div class="feat-icon">📜</div>
+          <h3>Crash-Proof Rolling Log System</h3>
+          <p>Uncaught exception persistence, real-time PID logcat collection, 5 MB auto-rotating disk logs without storage permissions, and one-tap <code>.log</code> / <code>.txt</code> sharing.</p>
+        </div>
+
+        <div class="m3e-card feature-item">
+          <div class="feat-icon">🎨</div>
+          <h3>Material 3 Expressive Theme Studio</h3>
+          <p>Spring-physics cards, custom hue studio, steady screenshot/feature carousels, compact toggle, and synthesized 44.1 kHz Web/PCM sound feedback.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Yuan & Auto-Updating Socials -->
+    <section id="yuan" class="section-block m3e-reveal">
+      <div class="section-head">
+        <span class="section-kicker">CREATOR &amp; DEVELOPER</span>
+        <h2>About Yuan (Yuangames77)</h2>
+        <p>Android developer, UI motion enthusiast, and creator of Mozuku — openly building tools for modern Android devices.</p>
+      </div>
+
+      <div class="creator-hero m3e-card">
+        <div class="creator-profile">
+          <img id="devAvatar" src="https://github.com/secretoplatatito-wq.png" alt="Yuan Developer Avatar" class="creator-avatar" />
+          <div>
+            <div class="creator-badge-strip">
+              <span class="pill-chip primary">Developer</span>
+              <span class="pill-chip secondary" id="socialSyncChip">Auto-Sync Active</span>
+            </div>
+            <h3>Yuan <span class="muted-handle">@Yuangames77</span></h3>
+            <p class="creator-bio">
+              Independent Android &amp; Jetpack Compose developer crafting open-source system utilities, expressive Material 3 interfaces,
+              and game &amp; tech content across GitHub, YouTube, and TikTok.
+            </p>
+          </div>
+        </div>
+
+        <div class="contact-strip">
+          <a href="mailto:Yuangamesepic@gmail.com" class="contact-pill">
+            <span class="cp-label">Primary Email</span>
+            <span class="cp-val">Yuangamesepic@gmail.com</span>
+          </a>
+          <a href="mailto:Cyberrobotyuanx@gmail.com" class="contact-pill">
+            <span class="cp-label">Developer / Tech Email</span>
+            <span class="cp-val">Cyberrobotyuanx@gmail.com</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="socials-grid">
+        <!-- Main TikTok -->
+        <a id="tiktokMainLink" href="https://www.tiktok.com/@yuani.nani?_r=1&_t=ZS-9C3TgLjBFTQ" target="_blank" rel="noopener" class="m3e-card social-card">
+          <div class="social-top">
+            <img id="tiktokMainPfp" src="https://github.com/secretoplatatito-wq.png" alt="Main TikTok PFP" class="social-pfp" />
+            <div class="social-meta">
+              <span class="social-platform tiktok">TIKTOK • MAIN ACCOUNT</span>
+              <h3 id="tiktokMainName">Yuan</h3>
+              <p class="social-handle" id="tiktokMainHandle">@yuani.nani</p>
+            </div>
+          </div>
+          <div class="social-footer">
+            <span class="sync-status" id="tiktokMainStatus">Live synced profile</span>
+            <span class="arrow-pill">Open ↗</span>
+          </div>
+        </a>
+
+        <!-- Alt TikTok (Auto-updating handle & PFP) -->
+        <a id="tiktokAltLink" href="https://www.tiktok.com/@retroplasm1?_r=1&_t=ZS-9C3TRpujgEH" target="_blank" rel="noopener" class="m3e-card social-card featured-sync">
+          <div class="social-top">
+            <img id="tiktokAltPfp" src="https://github.com/secretoplatatito-wq.png" alt="Alt TikTok PFP" class="social-pfp" />
+            <div class="social-meta">
+              <span class="social-platform tiktok">TIKTOK • ALT ACCOUNT (AUTO-SYNC)</span>
+              <h3 id="tiktokAltName">RetroPlasm</h3>
+              <p class="social-handle" id="tiktokAltHandle">@retroplasm1</p>
+            </div>
+          </div>
+          <div class="social-footer">
+            <span class="sync-status" id="tiktokAltStatus">Auto-tracks @username &amp; PFP changes</span>
+            <span class="arrow-pill">Open ↗</span>
+          </div>
+        </a>
+
+        <!-- Main YouTube -->
+        <a id="youtubeMainLink" href="https://youtube.com/@yuangames77epic?si=BUjBJvQngbLcdzy7" target="_blank" rel="noopener" class="m3e-card social-card">
+          <div class="social-top">
+            <img id="youtubeMainPfp" src="https://github.com/secretoplatatito-wq.png" alt="Main YouTube PFP" class="social-pfp" />
+            <div class="social-meta">
+              <span class="social-platform youtube">YOUTUBE • MAIN CHANNEL</span>
+              <h3 id="youtubeMainName">Yuangames77</h3>
+              <p class="social-handle" id="youtubeMainHandle">@yuangames77epic</p>
+            </div>
+          </div>
+          <div class="social-footer">
+            <span class="sync-status">Videos, releases &amp; showcases</span>
+            <span class="arrow-pill">Subscribe ↗</span>
+          </div>
+        </a>
+
+        <!-- GitHub -->
+        <a href="https://github.com/secretoplatatito-wq" target="_blank" rel="noopener" class="m3e-card social-card">
+          <div class="social-top">
+            <img id="githubUserPfp" src="https://github.com/secretoplatatito-wq.png" alt="GitHub Avatar" class="social-pfp" />
+            <div class="social-meta">
+              <span class="social-platform github">GITHUB • OPEN SOURCE</span>
+              <h3 id="githubUserName">secretoplatatito-wq</h3>
+              <p class="social-handle" id="githubUserStats">Loading live profile...</p>
+            </div>
+          </div>
+          <div class="social-footer">
+            <span class="sync-status">Public repositories &amp; releases</span>
+            <span class="arrow-pill">Follow ↗</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- GitHub Repository & Live Releases -->
+    <section id="github" class="section-block m3e-reveal">
+      <div class="section-head">
+        <span class="section-kicker">OPEN SOURCE REPOSITORY</span>
+        <h2>GitHub Info &amp; Automated Releases</h2>
+        <p>Live repository telemetry synced directly from GitHub Actions and GitHub Releases.</p>
+      </div>
+
+      <div class="m3e-card repo-panel">
+        <div class="repo-stats-row">
+          <div class="stat-box">
+            <span class="stat-label">REPOSITORY</span>
+            <strong id="repoFullName">secretoplatatito-wq/Mozuku</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">STARS / FORKS</span>
+            <strong id="repoStars">— ★ / — ⑂</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">LATEST RELEASE</span>
+            <strong id="repoLatestTag">Checking...</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">LAST SYNCED</span>
+            <strong id="lastUpdatedAt">2026-12-08</strong>
+          </div>
+        </div>
+
+        <div class="repo-actions">
+          <a href="https://github.com/secretoplatatito-wq/Mozuku" target="_blank" rel="noopener" class="m3e-cta primary">Source Code</a>
+          <a id="repoReleaseApkLink" href="https://github.com/secretoplatatito-wq/Mozuku/releases/latest" target="_blank" rel="noopener" class="m3e-cta tonal">Latest APK Download</a>
+          <a href="https://github.com/secretoplatatito-wq/Mozuku/issues" target="_blank" rel="noopener" class="m3e-cta outline">Report Issue</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Google Play Console Developer Standard Information -->
+    <section id="developer-compliance" class="section-block m3e-reveal">
+      <div class="section-head">
+        <span class="section-kicker">GOOGLE PLAY CONSOLE STANDARD</span>
+        <h2>Developer Verification &amp; Data Safety</h2>
+        <p>Official transparency metadata formatted for Google Play Console Developer verification and user trust.</p>
+      </div>
+
+      <div class="story-grid">
+        <article class="m3e-card">
+          <h3>Official Developer Details</h3>
+          <dl class="dev-table">
+            <div><dt>Developer Name</dt><dd>Yuan (Yuangames77)</dd></div>
+            <div><dt>Application Name</dt><dd>Mozuku</dd></div>
+            <div><dt>Android Package ID</dt><dd><code>com.aistudio.mozuku.k7m9xp</code></dd></div>
+            <div><dt>Support Email</dt><dd><a href="mailto:Yuangamesepic@gmail.com">Yuangamesepic@gmail.com</a></dd></div>
+            <div><dt>Technical Contact</dt><dd><a href="mailto:Cyberrobotyuanx@gmail.com">Cyberrobotyuanx@gmail.com</a></dd></div>
+            <div><dt>Source License</dt><dd>Apache License 2.0</dd></div>
+          </dl>
+        </article>
+
+        <article class="m3e-card">
+          <h3>Privacy &amp; Data Safety Summary</h3>
+          <ul class="safety-list">
+            <li><strong>Zero Data Collection:</strong> Mozuku collects, sells, or uploads zero personal data to remote servers.</li>
+            <li><strong>Local-Only Logs &amp; Settings:</strong> Preferences and diagnostic logs stay strictly inside device storage and are exported only when you tap Share.</li>
+            <li><strong>Zero Ads &amp; Zero Trackers:</strong> No advertising SDKs, analytics trackers, or third-party telemetry.</li>
+            <li><strong>Least-Privilege Permissions:</strong> Only requests Notification &amp; local Wi-Fi mDNS permissions needed for Wireless Debugging pairing.</li>
+          </ul>
+          <a href="privacy.html" class="m3e-cta tonal" style="margin-top: 12px;">Read Full Privacy Policy →</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="m3e-footer">
+    <div class="footer-inner">
+      <p>
+        <strong>Mozuku</strong> • Made by <strong>Yuan (Yuangames77 / secrettoplatatito-wq)</strong> • Forked from RikkaApps/Shizuku (Apache-2.0)
+      </p>
+      <p class="footer-links">
+        <a href="mailto:Yuangamesepic@gmail.com">Yuangamesepic@gmail.com</a> •
+        <a href="mailto:Cyberrobotyuanx@gmail.com">Cyberrobotyuanx@gmail.com</a> •
+        <a href="privacy.html">Privacy Policy</a> •
+        <a href="https://github.com/secretoplatatito-wq/Mozuku" target="_blank" rel="noopener">GitHub</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

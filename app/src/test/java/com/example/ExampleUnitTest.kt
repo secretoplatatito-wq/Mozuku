@@ -3,6 +3,8 @@ package com.example
 import com.example.audio.MozukuSfxEngine
 import com.example.audio.SynthWaveform
 import com.example.audio.UiSfxPreset
+import com.example.data.AppApiScope
+import com.example.data.MozukuPreferencesRepository
 import com.example.debug.LogEntry
 import com.example.debug.LogLevel
 import com.example.security.DeveloperVault
@@ -87,5 +89,16 @@ class ExampleUnitTest {
         assertFalse(snap.adbPaired)
         assertFalse(snap.adbConnected)
         assertFalse(snap.shizukuBinderActive)
+    }
+
+    @Test
+    fun `package api scopes serialize and parse cleanly`() {
+        val original = mapOf(
+            "ru.zdevs.zarchiver" to setOf(AppApiScope.PACKAGES.id, AppApiScope.SHELL.id),
+        )
+        val serialized = MozukuPreferencesRepository.serializeScopesMap(original)
+        val parsed = MozukuPreferencesRepository.parseScopesSet(serialized)
+        assertEquals(original, parsed)
+        assertEquals(5, AppApiScope.ALL_IDS.size)
     }
 }
