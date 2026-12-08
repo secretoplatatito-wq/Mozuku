@@ -25,6 +25,7 @@ import com.example.service.AppRuntimeInfoSnapshot
 import com.example.service.DeveloperSelfTestRunner
 import com.example.service.DiagnosticRunner
 import com.example.service.InstalledAppItem
+import com.example.service.MozukuAdbEngine
 import com.example.service.MozukuCoreStatus
 import com.example.service.MozukuServiceBridge
 import com.example.service.MozukuServiceSnapshot
@@ -197,7 +198,9 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
                 }
             }
         }
+        MozukuServiceBridge.initShizukuListeners(appContext)
         refreshEnvironment()
+        MozukuServiceBridge.refreshBinderStatus()
         loadInstalledApps()
     }
 
@@ -412,6 +415,7 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
     fun clearAllAuthorizedApps() {
         viewModelScope.launch {
             prefsRepo.clearAuthorizedPackages()
+            MozukuAdbEngine.syncAuthorizedPackages(appContext, emptySet())
             MozukuLog.i("AppAuth", "Cleared all authorized apps")
             _uiState.update { it.copy(toastMessage = "Authorized apps reset") }
         }
@@ -420,13 +424,13 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
     fun handleRedirectIntent(intent: Intent?) {
         if (intent?.action == com.example.MainActivity.ACTION_REDIRECT_READY) {
             MozukuLog.i("Redirect", "Auto-redirected to Mozuku dashboard from notification!")
-            MozukuServiceBridge.activateMozukuEngine()
+            MozukuServiceBridge.activateMozukuEngine(appContext)
             viewModelScope.launch { prefsRepo.setOnboardingCompleted(true) }
             _uiState.update {
                 it.copy(
                     activeTab = MozukuTab.HOME,
                     onboardingCompleted = true,
-                    toastMessage = "Wireless Debugging paired! Welcome to Mozuku.",
+                    toastMessage = "Wireless Debugging paired as 'mozuku'!",
                 )
             }
         }
@@ -453,7 +457,7 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun completeSetupAndStart() {
-        MozukuServiceBridge.activateMozukuEngine()
+        MozukuServiceBridge.activateMozukuEngine(appContext)
         viewModelScope.launch {
             prefsRepo.setOnboardingCompleted(true)
         }
@@ -462,9 +466,16 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
             it.copy(
                 onboardingCompleted = true,
                 activeTab = MozukuTab.HOME,
-                toastMessage = "Welcome $who! Mozuku unlocked on Android ${Build.VERSION.RELEASE}.",
+                toastMessage = "Starting Mozuku ADB & Shizuku bridge for $who...",
             )
         }
+    }
+
+    fun refreshBinderStatus() {
+        MozukuServiceBridge.refreshBinderStatus()
+        refreshEnvironment()
+        val msg = MozukuServiceBridge.snapshot.value.binderCheckSummary
+        _uiState.update { it.copy(toastMessage = msg) }
     }
 
     fun restartGuidedSetup() {
@@ -517,6 +528,12 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
     fun togglePackageAuthorized(packageName: String, authorized: Boolean) {
         viewModelScope.launch {
             prefsRepo.setPackageAuthorized(packageName, authorized)
+            val nextSet = if (authorized) {
+                _uiState.value.authorizedPackages + packageName
+            } else {
+                _uiState.value.authorizedPackages - packageName
+            }
+            MozukuAdbEngine.syncAuthorizedPackages(appContext, nextSet)
             MozukuLog.i("AppAuth", "Package $packageName authorization -> $authorized")
         }
     }

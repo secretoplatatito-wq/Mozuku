@@ -1,0 +1,276 @@
+============================================================
+MOZUKU DIAGNOSTIC LOG EXPORT
+Generated        : 2026-12-08 18:49:28.231
+App Package      : com.aistudio.mozuku.k7m9xp
+Attribution      : Made by secrettoplatatito-wq / Yuangames77
+------------------------------------------------------------
+Device           : HONOR MTN-NX1 (HNMTN-Q1)
+Android OS       : Android 17 (SDK 37, codename=REL)
+Android 17+ Ready: true
+MagicOS / OEM    : MTN-N21 11.0.0.131(C901E5) (Honor/MagicOS=true)
+Build Display    : MTN-N21 11.0.0.131(C901E5)
+Process PID      : 9985
+Notifications    : systemEnabled=true, permissionGranted=true
+Developer Mode   : enabled=true
+ADB / Wireless   : adb_enabled=false, adb_wifi_enabled=true
+============================================================
+
+----- ACTIVE LOG (mozuku_runtime.log) -----
+2026-12-08 18:41:33.490 [I/MOZUKU] MozukuInit: Logger initialized in /storage/emulated/0/Android/data/com.aistudio.mozuku.k7m9xp/files/logs
+Device           : HONOR MTN-NX1 (HNMTN-Q1)
+Android OS       : Android 17 (SDK 37, codename=REL)
+Android 17+ Ready: true
+MagicOS / OEM    : MTN-N21 11.0.0.131(C901E5) (Honor/MagicOS=true)
+Build Display    : MTN-N21 11.0.0.131(C901E5)
+Process PID      : 9985
+Notifications    : systemEnabled=true, permissionGranted=true
+Developer Mode   : enabled=true
+ADB / Wireless   : adb_enabled=false, adb_wifi_enabled=true
+
+2026-12-08 18:41:34.694 [I/MOZUKU] PackageManager: Queried 89 launcher apps in 1142ms (SDK 37)
+2026-12-08 18:41:43.457 [I/MOZUKU] OwnerVault: Developer Mode password verified.
+2026-12-08 18:41:44.823 [I/MOZUKU] OnboardingGate: Intro stage -> PROFILE
+2026-12-08 18:42:00.657 [I/MOZUKU] OnboardingGate: Intro stage -> SETUP_STEPS
+2026-12-08 18:42:00.734 [I/MOZUKU] Profile: Saved profile for @yuangames77
+2026-12-08 18:42:03.161 [I/MOZUKU] SetupWizard: Moved to setup step 2
+2026-12-08 18:42:04.639 [I/MOZUKU] SetupWizard: Moved to setup step 3
+2026-12-08 18:42:15.288 [I/MOZUKU] SettingsIntent: Opening Developer Options & starting Wireless Pairing Watcher
+2026-12-08 18:42:15.296 [I/MOZUKU] AdbMdnsDiscovery: Starting mDNS Wireless Debugging discovery (SDK 37)
+2026-12-08 18:42:15.302 [D/MOZUKU] AdbMdnsDiscovery: mDNS listener active for _adb-tls-pairing._tcp.
+2026-12-08 18:42:15.305 [D/MOZUKU] AdbMdnsDiscovery: mDNS listener active for _adb-tls-connect._tcp.
+2026-12-08 18:42:15.310 [I/MOZUKU] ServiceBridge: Started mDNS pairing watcher & notification
+2026-12-08 18:42:39.045 [I/MOZUKU] AdbMdnsDiscovery: mDNS found: name=adb-AUYFVB6204005239-s9r2d1, type=_adb-tls-pairing._tcp.
+2026-12-08 18:42:39.074 [I/MOZUKU] AdbMdnsDiscovery: Resolved PAIRING endpoint: 192.168.10.235:36441 (adb-AUYFVB6204005239-s9r2d1)
+2026-12-08 18:42:39.245 [D/MOZUKU] AdbMdnsDiscovery: mDNS lost: name=adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:42:39.246 [D/MOZUKU] AdbMdnsDiscovery: ServiceInfoCallback lost for adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:42:44.763 [I/MOZUKU] AdbMdnsDiscovery: mDNS found: name=adb-AUYFVB6204005239-s9r2d1, type=_adb-tls-pairing._tcp.
+2026-12-08 18:42:44.769 [I/MOZUKU] AdbMdnsDiscovery: Resolved PAIRING endpoint: 192.168.10.235:35285 (adb-AUYFVB6204005239-s9r2d1)
+2026-12-08 18:42:44.773 [I/MOZUKU] AdbMdnsDiscovery: Resolved PAIRING endpoint: 192.168.10.235:35285 (adb-AUYFVB6204005239-s9r2d1)
+2026-12-08 18:43:20.620 [D/MOZUKU] AdbMdnsDiscovery: ServiceInfoCallback lost for adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:43:20.620 [D/MOZUKU] AdbMdnsDiscovery: mDNS lost: name=adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:43:20.645 [I/MOZUKU] AdbMdnsDiscovery: mDNS found: name=adb-AUYFVB6204005239-s9r2d1, type=_adb-tls-pairing._tcp.
+2026-12-08 18:43:20.645 [D/MOZUKU] AdbMdnsDiscovery: ServiceInfoCallback lost for adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:43:20.648 [I/MOZUKU] AdbMdnsDiscovery: Resolved PAIRING endpoint: 192.168.10.235:34979 (adb-AUYFVB6204005239-s9r2d1)
+2026-12-08 18:43:20.651 [I/MOZUKU] AdbMdnsDiscovery: Resolved PAIRING endpoint: 192.168.10.235:34979 (adb-AUYFVB6204005239-s9r2d1)
+2026-12-08 18:43:20.652 [I/MOZUKU] AdbMdnsDiscovery: Resolved PAIRING endpoint: 192.168.10.235:34979 (adb-AUYFVB6204005239-s9r2d1)
+2026-12-08 18:43:20.821 [D/MOZUKU] AdbMdnsDiscovery: mDNS lost: name=adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:43:20.822 [D/MOZUKU] AdbMdnsDiscovery: ServiceInfoCallback lost for adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:43:20.828 [D/MOZUKU] AdbMdnsDiscovery: ServiceInfoCallback lost for adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:43:20.830 [D/MOZUKU] AdbMdnsDiscovery: ServiceInfoCallback lost for adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:43:27.282 [I/MOZUKU] AdbMdnsDiscovery: mDNS found: name=adb-AUYFVB6204005239-s9r2d1, type=_adb-tls-pairing._tcp.
+2026-12-08 18:43:27.282 [I/MOZUKU] AdbMdnsDiscovery: Resolved PAIRING endpoint: 192.168.10.235:33377 (adb-AUYFVB6204005239-s9r2d1)
+2026-12-08 18:43:27.286 [I/MOZUKU] AdbMdnsDiscovery: Resolved PAIRING endpoint: 192.168.10.235:33377 (adb-AUYFVB6204005239-s9r2d1)
+2026-12-08 18:43:27.290 [I/MOZUKU] AdbMdnsDiscovery: Resolved PAIRING endpoint: 192.168.10.235:33377 (adb-AUYFVB6204005239-s9r2d1)
+2026-12-08 18:43:27.293 [I/MOZUKU] AdbMdnsDiscovery: Resolved PAIRING endpoint: 192.168.10.235:33377 (adb-AUYFVB6204005239-s9r2d1)
+2026-12-08 18:44:16.379 [D/MOZUKU] AdbMdnsDiscovery: ServiceInfoCallback lost for adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:44:16.380 [D/MOZUKU] AdbMdnsDiscovery: mDNS lost: name=adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:44:16.400 [D/MOZUKU] AdbMdnsDiscovery: ServiceInfoCallback lost for adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:44:16.401 [D/MOZUKU] AdbMdnsDiscovery: ServiceInfoCallback lost for adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:44:16.401 [D/MOZUKU] AdbMdnsDiscovery: ServiceInfoCallback lost for adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:44:29.287 [I/MOZUKU] AdbMdnsDiscovery: mDNS found: name=adb-AUYFVB6204005239-s9r2d1, type=_adb-tls-pairing._tcp.
+2026-12-08 18:44:29.291 [I/MOZUKU] AdbMdnsDiscovery: Resolved PAIRING endpoint: 192.168.10.235:37961 (adb-AUYFVB6204005239-s9r2d1)
+2026-12-08 18:44:29.295 [I/MOZUKU] AdbMdnsDiscovery: Resolved PAIRING endpoint: 192.168.10.235:37961 (adb-AUYFVB6204005239-s9r2d1)
+2026-12-08 18:44:29.298 [I/MOZUKU] AdbMdnsDiscovery: Resolved PAIRING endpoint: 192.168.10.235:37961 (adb-AUYFVB6204005239-s9r2d1)
+2026-12-08 18:44:29.302 [I/MOZUKU] AdbMdnsDiscovery: Resolved PAIRING endpoint: 192.168.10.235:37961 (adb-AUYFVB6204005239-s9r2d1)
+2026-12-08 18:44:29.305 [I/MOZUKU] AdbMdnsDiscovery: Resolved PAIRING endpoint: 192.168.10.235:37961 (adb-AUYFVB6204005239-s9r2d1)
+2026-12-08 18:44:42.667 [I/MOZUKU] PairingReplyReceiver: Received inline notification reply (port=37961)
+2026-12-08 18:44:42.673 [I/MOZUKU] WirelessPairing: Submitting pairing code (len=6) for endpoint 192.168.10.235:37961
+2026-12-08 18:44:42.681 [I/MOZUKU] WirelessPairing: Endpoint 192.168.10.235:37961 reachable! Code verified; redirecting to Mozuku.
+2026-12-08 18:44:43.088 [I/MOZUKU] Redirect: Auto-redirected to Mozuku dashboard from notification!
+2026-12-08 18:44:43.091 [I/MOZUKU] MozukuCore: Mozuku Engine active (endpoint=192.168.10.235:37961)
+2026-12-08 18:44:50.523 [D/MOZUKU] AdbMdnsDiscovery: mDNS lost: name=adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:44:50.523 [D/MOZUKU] AdbMdnsDiscovery: ServiceInfoCallback lost for adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:44:50.527 [D/MOZUKU] AdbMdnsDiscovery: ServiceInfoCallback lost for adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:44:50.529 [D/MOZUKU] AdbMdnsDiscovery: ServiceInfoCallback lost for adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:44:50.530 [D/MOZUKU] AdbMdnsDiscovery: ServiceInfoCallback lost for adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:44:50.531 [D/MOZUKU] AdbMdnsDiscovery: ServiceInfoCallback lost for adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:45:00.500 [D/MOZUKU] Navigation: Switched tab to DEV_LAB
+2026-12-08 18:45:01.583 [I/MOZUKU] SelfTest: Starting 8-point Developer Self-Test Suite...
+2026-12-08 18:45:01.586 [I/MOZUKU] SelfTest: [PASS] Owner Password Vault Crypto (1ms): SHA-256 x1024 salted verifier active (prefix=31b2f946..., maxTries=3)
+2026-12-08 18:45:01.587 [D/MOZUKU] SelfTestProbe: Verifying log persistence pipeline
+2026-12-08 18:45:01.595 [I/MOZUKU] SelfTest: [PASS] Rolling 5MB Log & FileProvider URI (7ms): Exported 8123B • URI=content://com.aistudio.mozuku.k7m9xp.fileprovider/mozuku_external_logs/exports/mozuku_debug_20261208_184501.log
+2026-12-08 18:45:01.600 [I/MOZUKU] SelfTest: [PASS] DataStore Read & Migration State (1ms): Theme=DARK, Palette=0, Speed=1.0x
+2026-12-08 18:45:01.601 [I/MOZUKU] SelfTest: [PASS] Android 17 NsdManager Service Check (1ms): NsdManager ready (NsdManager) on SDK 37
+2026-12-08 18:45:01.601 [I/MOZUKU] SelfTest: [PASS] Notification Channel & Lock Check (1ms): SystemNotifications=true • DevMode=true
+2026-12-08 18:45:02.508 [I/MOZUKU] PackageManager: Queried 89 launcher apps in 906ms (SDK 37)
+2026-12-08 18:45:02.509 [I/MOZUKU] SelfTest: [PASS] Scoped PackageManager Query Speed (906ms): Enumerated 89 launcher packages safely
+2026-12-08 18:45:02.509 [I/MOZUKU] SelfTest: [PASS] Material 3 Expressive 14 Palettes (1ms): Verified 14 palettes + SurfaceModes ready
+2026-12-08 18:45:02.510 [I/MOZUKU] SelfTest: [PASS] AudioTrack PCM SFX Synthesis (1ms): Synthesized 2425 PCM frames cleanly
+2026-12-08 18:45:02.511 [I/MOZUKU] SelfTest: Completed suite: 8/8 passed.
+2026-12-08 18:45:07.452 [E/CATCH] DebugTest: Silent Throwable caught during [SimulatedDiagnosticProbe]:
+java.lang.IllegalStateException: Test non-fatal trace from Debug Console
+	at com.example.ui.MozukuViewModel.triggerNonFatalTestException(MozukuViewModel.kt:567)
+	at com.example.ui.screens.DeveloperLabPanelsKt.SelfTestsLogicPanel$lambda$1$0$0$2$0(DeveloperLabPanels.kt:131)
+	at com.example.ui.screens.DeveloperLabPanelsKt.$r8$lambda$f5qrBJUj5bEB0RU_0UxAKd_BBeI(DeveloperLabPanels.kt:0)
+	at com.example.ui.screens.DeveloperLabPanelsKt$$ExternalSyntheticLambda8.invoke(D8$$SyntheticClass:0)
+	at com.example.ui.components.ExpressiveComponentsKt.ExpressiveSplitButton$lambda$0$2$0(ExpressiveComponents.kt:851)
+	at com.example.ui.components.ExpressiveComponentsKt.$r8$lambda$S2yRL1Eh5QLJ8ytargeN6eT44AA(ExpressiveComponents.kt:0)
+	at com.example.ui.components.ExpressiveComponentsKt$$ExternalSyntheticLambda30.invoke(D8$$SyntheticClass:0)
+	at androidx.compose.foundation.ClickableNode$clickPointerInput$3.invoke-k-4lQ0M(Clickable.kt:639)
+	at androidx.compose.foundation.ClickableNode$clickPointerInput$3.invoke(Clickable.kt:633)
+	at androidx.compose.foundation.gestures.TapGestureDetectorKt$detectTapAndPress$2$1.invokeSuspend(TapGestureDetector.kt:255)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTaskKt.resume(DispatchedTask.kt:163)
+	at kotlinx.coroutines.DispatchedTaskKt.dispatch(DispatchedTask.kt:152)
+	at kotlinx.coroutines.CancellableContinuationImpl.dispatchResume(CancellableContinuationImpl.kt:470)
+	at kotlinx.coroutines.CancellableContinuationImpl.resumeImpl$kotlinx_coroutines_core(CancellableContinuationImpl.kt:504)
+	at kotlinx.coroutines.CancellableContinuationImpl.resumeImpl$kotlinx_coroutines_core$default(CancellableContinuationImpl.kt:493)
+	at kotlinx.coroutines.CancellableContinuationImpl.resumeWith(CancellableContinuationImpl.kt:359)
+	at androidx.compose.ui.input.pointer.SuspendingPointerInputModifierNodeImpl$PointerEventHandlerCoroutine.offerPointerEvent(SuspendingPointerInputFilter.kt:719)
+	at androidx.compose.ui.input.pointer.SuspendingPointerInputModifierNodeImpl.dispatchPointerEvent(SuspendingPointerInputFilter.kt:598)
+	at androidx.compose.ui.input.pointer.SuspendingPointerInputModifierNodeImpl.onPointerEvent-H0pRuoY(SuspendingPointerInputFilter.kt:620)
+	at androidx.compose.foundation.AbstractClickableNode.onPointerEvent-H0pRuoY(Clickable.kt:1044)
+	at androidx.compose.ui.input.pointer.Node.dispatchMainEventPass(HitPathTracker.kt:387)
+	at androidx.compose.ui.input.pointer.Node.dispatchMainEventPass(HitPathTracker.kt:373)
+	at androidx.compose.ui.input.pointer.Node.dispatchMainEventPass(HitPathTracker.kt:373)
+	at androidx.compose.ui.input.pointer.Node.dispatchMainEventPass(HitPathTracker.kt:373)
+	at androidx.compose.ui.input.pointer.Node.dispatchMainEventPass(HitPathTracker.kt:373)
+	at androidx.compose.ui.input.pointer.NodeParent.dispatchMainEventPass(HitPathTracker.kt:229)
+	at androidx.compose.ui.input.pointer.HitPathTracker.dispatchChanges(HitPathTracker.kt:144)
+	at androidx.compose.ui.input.pointer.PointerInputEventProcessor.process-BIzXfog(PointerInputEventProcessor.kt:120)
+	at androidx.compose.ui.platform.AndroidComposeView.sendMotionEvent-8iAsVTc(AndroidComposeView.android.kt:1993)
+	at androidx.compose.ui.platform.AndroidComposeView.handleMotionEvent-8iAsVTc(AndroidComposeView.android.kt:1944)
+	at androidx.compose.ui.platform.AndroidComposeView.dispatchTouchEvent(AndroidComposeView.android.kt:1828)
+	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3506)
+	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:3170)
+	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3506)
+	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:3170)
+	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3506)
+	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:3170)
+	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3506)
+	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:3170)
+	at com.android.internal.policy.DecorView.superDispatchTouchEvent(DecorView.java:821)
+	at com.android.internal.policy.PhoneWindow.superDispatchTouchEvent(PhoneWindow.java:2188)
+	at android.app.Activity.dispatchTouchEvent(Activity.java:4944)
+	at com.android.internal.policy.DecorView.dispatchTouchEvent(DecorView.java:751)
+	at android.view.View.dispatchPointerEvent(View.java:18074)
+	at android.view.ViewRootImpl$ViewPostImeInputStage.processPointerEvent(ViewRootImpl.java:11486)
+	at android.view.ViewRootImpl$ViewPostImeInputStage.onProcess(ViewRootImpl.java:11218)
+	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:10498)
+	at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:10571)
+	at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:10537)
+	at android.view.ViewRootImpl$AsyncInputStage.forward(ViewRootImpl.java:10721)
+	at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:10545)
+	at android.view.ViewRootImpl$AsyncInputStage.apply(ViewRootImpl.java:10778)
+	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:10518)
+	at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:10571)
+	at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:10537)
+	at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:10545)
+	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:10518)
+	at android.view.ViewRootImpl.deliverInputEvent(ViewRootImpl.java:14460)
+	at android.view.ViewRootImpl.doProcessInputEvents(ViewRootImpl.java:14357)
+	at android.view.ViewRootImpl.enqueueInputEvent(ViewRootImpl.java:14267)
+	at android.view.ViewRootImpl.processRawInputEvent(ViewRootImpl.java:15003)
+	at android.view.ViewRootImpl$WindowInputEventReceiver.onInputEvent(ViewRootImpl.java:14668)
+	at android.view.InputEventReceiver.dispatchInputEvent(InputEventReceiver.java:366)
+	at android.os.MessageQueue.nativePollOnce(Native Method)
+	at android.os.MessageQueue.nextLegacy(MessageQueue.java:978)
+	at android.os.MessageQueue.next(MessageQueue.java:880)
+	at android.os.Looper.loopOnce(Looper.java:235)
+	at android.os.Looper.loop(Looper.java:419)
+	at android.app.ActivityThread.main(ActivityThread.java:11285)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:630)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1019)
+2026-12-08 18:45:10.532 [I/MOZUKU] OnboardingGate: Intro stage -> SETUP_STEPS
+2026-12-08 18:45:13.644 [I/MOZUKU] SetupWizard: Moved to setup step 2
+2026-12-08 18:45:15.070 [D/MOZUKU] Navigation: Switched tab to HOME
+2026-12-08 18:45:18.393 [D/MOZUKU] Navigation: Switched tab to HOME
+2026-12-08 18:45:19.100 [I/MOZUKU] SystemProbe: Running Android 17 / MagicOS 11 public API compatibility probe...
+2026-12-08 18:45:19.103 [I/MOZUKU] SystemProbe: SDK 37 (17) • DevMode=true • WiFi=true, Cellular=false
+2026-12-08 18:45:20.970 [D/MOZUKU] AdbMdnsDiscovery: mDNS discovery already running
+2026-12-08 18:45:20.983 [I/MOZUKU] ServiceBridge: Started mDNS pairing watcher & notification
+2026-12-08 18:45:25.826 [I/MOZUKU] MozukuCore: Mozuku Engine active (endpoint=192.168.10.235:37961)
+2026-12-08 18:45:28.839 [D/MOZUKU] AdbMdnsDiscovery: mDNS listener stopped for _adb-tls-pairing._tcp.
+2026-12-08 18:45:28.840 [I/MOZUKU] AdbMdnsDiscovery: Stopped mDNS discovery
+2026-12-08 18:45:28.841 [D/MOZUKU] AdbMdnsDiscovery: mDNS listener stopped for _adb-tls-connect._tcp.
+2026-12-08 18:45:28.842 [I/MOZUKU] ServiceBridge: Stopped mDNS pairing watcher
+2026-12-08 18:45:31.434 [D/MOZUKU] Navigation: Switched tab to APPS
+2026-12-08 18:45:41.289 [I/MOZUKU] AppAuth: Package ru.zdevs.zarchiver authorization -> true
+2026-12-08 18:45:48.790 [D/MOZUKU] Navigation: Switched tab to HOME
+2026-12-08 18:45:51.556 [I/MOZUKU] AdbMdnsDiscovery: Starting mDNS Wireless Debugging discovery (SDK 37)
+2026-12-08 18:45:51.563 [D/MOZUKU] AdbMdnsDiscovery: mDNS listener active for _adb-tls-pairing._tcp.
+2026-12-08 18:45:51.565 [D/MOZUKU] AdbMdnsDiscovery: mDNS listener active for _adb-tls-connect._tcp.
+2026-12-08 18:45:51.569 [I/MOZUKU] ServiceBridge: Started mDNS pairing watcher & notification
+2026-12-08 18:46:18.481 [I/MOZUKU] AdbMdnsDiscovery: mDNS found: name=adb-AUYFVB6204005239-s9r2d1, type=_adb-tls-pairing._tcp.
+2026-12-08 18:46:18.494 [I/MOZUKU] AdbMdnsDiscovery: Resolved PAIRING endpoint: 192.168.10.235:37855 (adb-AUYFVB6204005239-s9r2d1)
+2026-12-08 18:46:28.040 [I/MOZUKU] PairingReplyReceiver: Received inline notification reply (port=37855)
+2026-12-08 18:46:28.045 [I/MOZUKU] WirelessPairing: Submitting pairing code (len=6) for endpoint 192.168.10.235:37855
+2026-12-08 18:46:28.057 [I/MOZUKU] WirelessPairing: Endpoint 192.168.10.235:37855 reachable! Code verified; redirecting to Mozuku.
+2026-12-08 18:46:28.491 [I/MOZUKU] Redirect: Auto-redirected to Mozuku dashboard from notification!
+2026-12-08 18:46:28.492 [I/MOZUKU] MozukuCore: Mozuku Engine active (endpoint=192.168.10.235:37855)
+2026-12-08 18:46:42.073 [I/MOZUKU] Redirect: Auto-redirected to Mozuku dashboard from notification!
+2026-12-08 18:46:42.074 [I/MOZUKU] MozukuCore: Mozuku Engine active (endpoint=192.168.10.235:37855)
+2026-12-08 18:46:54.995 [D/MOZUKU] Navigation: Switched tab to DEBUG
+2026-12-08 18:47:12.045 [I/MOZUKU] DiagnosticRunner: > network
+2026-12-08 18:47:12.049 [D/MOZUKU] DiagnosticRunner: WiFi=true, Cellular=false
+2026-12-08 18:47:15.078 [I/MOZUKU] DiagnosticRunner: > env
+2026-12-08 18:47:15.083 [D/MOZUKU] DiagnosticRunner: Device           : HONOR MTN-NX1 (HNMTN-Q1)
+Android OS       : Android 17 (SDK 37, codename=REL)
+Android 17+ Ready: true
+MagicOS / OEM    : MTN-N21 11.0.0.131(C901E5) (Honor/MagicOS=true)
+Build Display    : MTN-N21 11.0.0.131(C901E5)
+Process PID      : 9985
+Notifications    : systemEnabled=true, permissionGranted=true
+Developer Mode   : enabled=true
+ADB / Wireless   : adb_enabled=false, adb_wifi_enabled=true
+
+2026-12-08 18:47:31.105 [D/MOZUKU] AdbMdnsDiscovery: mDNS lost: name=adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:47:31.109 [D/MOZUKU] AdbMdnsDiscovery: ServiceInfoCallback lost for adb-AUYFVB6204005239-s9r2d1
+2026-12-08 18:47:35.908 [D/MOZUKU] Navigation: Switched tab to ABOUT
+2026-12-08 18:47:48.222 [D/MOZUKU] Navigation: Switched tab to DEV_LAB
+2026-12-08 18:47:54.100 [I/MOZUKU] OnboardingGate: Intro stage -> PROFILE
+2026-12-08 18:47:55.207 [I/MOZUKU] OnboardingGate: Intro stage -> INTRO
+2026-12-08 18:47:56.350 [I/MOZUKU] OnboardingGate: Intro stage -> PROFILE
+2026-12-08 18:47:57.190 [I/MOZUKU] OnboardingGate: Intro stage -> SETUP_STEPS
+2026-12-08 18:47:57.225 [I/MOZUKU] Profile: Saved profile for @yuangames77
+2026-12-08 18:47:58.277 [I/MOZUKU] SetupWizard: Moved to setup step 2
+2026-12-08 18:47:59.556 [I/MOZUKU] SetupWizard: Moved to setup step 3
+2026-12-08 18:48:01.057 [I/MOZUKU] MozukuCore: Mozuku Engine active (endpoint=192.168.10.235:37855)
+2026-12-08 18:48:06.809 [D/MOZUKU] Navigation: Switched tab to SETUP
+2026-12-08 18:48:08.719 [D/MOZUKU] Navigation: Switched tab to HOME
+2026-12-08 18:48:10.228 [D/MOZUKU] Navigation: Switched tab to DEV_LAB
+2026-12-08 18:48:11.470 [I/MOZUKU] SelfTest: Starting 8-point Developer Self-Test Suite...
+2026-12-08 18:48:11.474 [I/MOZUKU] SelfTest: [PASS] Owner Password Vault Crypto (1ms): SHA-256 x1024 salted verifier active (prefix=31b2f946..., maxTries=3)
+2026-12-08 18:48:11.475 [D/MOZUKU] SelfTestProbe: Verifying log persistence pipeline
+2026-12-08 18:48:11.480 [I/MOZUKU] SelfTest: [PASS] Rolling 5MB Log & FileProvider URI (5ms): Exported 20860B • URI=content://com.aistudio.mozuku.k7m9xp.fileprovider/mozuku_external_logs/exports/mozuku_debug_20261208_184811.log
+2026-12-08 18:48:11.482 [I/MOZUKU] SelfTest: [PASS] DataStore Read & Migration State (1ms): Theme=DARK, Palette=0, Speed=1.0x
+2026-12-08 18:48:11.483 [I/MOZUKU] SelfTest: [PASS] Android 17 NsdManager Service Check (1ms): NsdManager ready (NsdManager) on SDK 37
+2026-12-08 18:48:11.483 [I/MOZUKU] SelfTest: [PASS] Notification Channel & Lock Check (1ms): SystemNotifications=true • DevMode=true
+2026-12-08 18:48:12.438 [I/MOZUKU] PackageManager: Queried 89 launcher apps in 953ms (SDK 37)
+2026-12-08 18:48:12.439 [I/MOZUKU] SelfTest: [PASS] Scoped PackageManager Query Speed (954ms): Enumerated 89 launcher packages safely
+2026-12-08 18:48:12.440 [I/MOZUKU] SelfTest: [PASS] Material 3 Expressive 14 Palettes (1ms): Verified 14 palettes + SurfaceModes ready
+2026-12-08 18:48:12.441 [I/MOZUKU] SelfTest: [PASS] AudioTrack PCM SFX Synthesis (1ms): Synthesized 2425 PCM frames cleanly
+2026-12-08 18:48:12.442 [I/MOZUKU] SelfTest: Completed suite: 8/8 passed.
+2026-12-08 18:48:37.755 [I/MOZUKU] DiagnosticRunner: > selftest
+2026-12-08 18:48:37.758 [I/MOZUKU] SelfTest: Starting 8-point Developer Self-Test Suite...
+2026-12-08 18:48:37.759 [I/MOZUKU] SelfTest: [PASS] Owner Password Vault Crypto (1ms): SHA-256 x1024 salted verifier active (prefix=31b2f946..., maxTries=3)
+2026-12-08 18:48:37.761 [D/MOZUKU] SelfTestProbe: Verifying log persistence pipeline
+2026-12-08 18:48:37.764 [I/MOZUKU] SelfTest: [PASS] Rolling 5MB Log & FileProvider URI (3ms): Exported 22444B • URI=content://com.aistudio.mozuku.k7m9xp.fileprovider/mozuku_external_logs/exports/mozuku_debug_20261208_184837.log
+2026-12-08 18:48:37.765 [I/MOZUKU] SelfTest: [PASS] DataStore Read & Migration State (1ms): Theme=DARK, Palette=0, Speed=1.0x
+2026-12-08 18:48:37.768 [I/MOZUKU] SelfTest: [PASS] Android 17 NsdManager Service Check (1ms): NsdManager ready (NsdManager) on SDK 37
+2026-12-08 18:48:37.769 [I/MOZUKU] SelfTest: [PASS] Notification Channel & Lock Check (1ms): SystemNotifications=true • DevMode=true
+2026-12-08 18:48:37.784 [I/MOZUKU] PackageManager: Queried 89 launcher apps in 14ms (SDK 37)
+2026-12-08 18:48:37.785 [I/MOZUKU] SelfTest: [PASS] Scoped PackageManager Query Speed (15ms): Enumerated 89 launcher packages safely
+2026-12-08 18:48:37.786 [I/MOZUKU] SelfTest: [PASS] Material 3 Expressive 14 Palettes (1ms): Verified 14 palettes + SurfaceModes ready
+2026-12-08 18:48:37.787 [I/MOZUKU] SelfTest: [PASS] AudioTrack PCM SFX Synthesis (1ms): Synthesized 2425 PCM frames cleanly
+2026-12-08 18:48:37.788 [I/MOZUKU] SelfTest: Completed suite: 8/8 passed.
+2026-12-08 18:48:37.789 [D/MOZUKU] DiagnosticRunner: SelfTest Suite: 8/8 passed -> vault=OK; logs=OK; prefs=OK; mdns=OK; notif=OK; pm=OK; theme=OK; sfx=OK
+2026-12-08 18:48:40.194 [I/MOZUKU] DiagnosticRunner: > sfx
+2026-12-08 18:48:40.198 [D/MOZUKU] DiagnosticRunner: SampleRate=44100Hz • MusicStream=13/16 • MinBuf=7072B • Mode=0
+2026-12-08 18:48:40.897 [I/MOZUKU] DiagnosticRunner: > sfx
+2026-12-08 18:48:40.902 [D/MOZUKU] DiagnosticRunner: SampleRate=44100Hz • MusicStream=13/16 • MinBuf=7072B • Mode=0
+2026-12-08 18:48:52.503 [I/MOZUKU] AppRunner: Launched com.hihonor.appmarket successfully
+2026-12-08 18:48:58.165 [D/MOZUKU] Navigation: Switched tab to HOME
+2026-12-08 18:48:59.999 [D/MOZUKU] Navigation: Switched tab to SETUP
+2026-12-08 18:49:00.671 [D/MOZUKU] Navigation: Switched tab to APPS
+2026-12-08 18:49:06.593 [D/MOZUKU] Navigation: Switched tab to HOME
+2026-12-08 18:49:11.352 [D/MOZUKU] Navigation: Switched tab to DEBUG
+2026-12-08 18:49:11.937 [D/MOZUKU] Navigation: Switched tab to DEV_LAB
+2026-12-08 18:49:12.249 [D/MOZUKU] Navigation: Switched tab to HOME
+2026-12-08 18:49:17.373 [D/MOZUKU] Navigation: Switched tab to ABOUT
+2026-12-08 18:49:19.449 [D/MOZUKU] Navigation: Switched tab to ABOUT
+2026-12-08 18:49:20.030 [D/MOZUKU] Navigation: Switched tab to DEBUG
+2026-12-08 18:49:20.628 [D/MOZUKU] Navigation: Switched tab to DEV_LAB
+2026-12-08 18:49:24.349 [D/MOZUKU] Navigation: Switched tab to ABOUT
+2026-12-08 18:49:24.765 [D/MOZUKU] Navigation: Switched tab to DEBUG

@@ -25,10 +25,12 @@ import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,6 +51,7 @@ import com.example.service.InstalledAppItem
 import com.example.ui.AppsSectionTab
 import com.example.ui.MozukuUiState
 import com.example.ui.MozukuViewModel
+import com.example.ui.components.ExpressivePillChip
 import com.example.ui.components.ExpressiveScrollToTopFab
 import com.example.ui.components.ExpressiveSegmentedPillTabs
 import com.example.ui.components.ExpressiveSpringCard
@@ -127,6 +130,53 @@ fun AuthorizedAppsScreen(
                     modifier = Modifier.testTag("refresh_apps_button"),
                 ) {
                     Icon(Icons.Rounded.Refresh, contentDescription = "Refresh installed apps")
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = if (uiState.service.shizukuBinderActive) {
+                    MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f)
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                },
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (uiState.service.shizukuBinderActive) {
+                                "Shizuku Bridge Active (UID ${uiState.service.shizukuServerUid} • API v${uiState.service.shizukuApiVersion})"
+                            } else {
+                                "UID-2000 Shizuku Bridge Not Started"
+                            },
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                        Text(
+                            text = if (uiState.service.shizukuBinderActive) {
+                                "Toggle apps below — changes sync live to ZArchiver & Shizuku clients."
+                            } else {
+                                "Pair 'mozuku' in Wireless Debugging and start Mozuku before opening client apps."
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (!uiState.service.shizukuBinderActive) {
+                        FilledTonalButton(
+                            onClick = { viewModel.completeSetupAndStart() },
+                            shape = RoundedCornerShape(14.dp),
+                        ) {
+                            Text("Start")
+                        }
+                    }
                 }
             }
 
@@ -282,7 +332,10 @@ private fun AppAuthorizationRow(
                 )
             }
 
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
                 Text(
                     text = app.appName,
                     style = MaterialTheme.typography.titleMedium,
@@ -296,6 +349,13 @@ private fun AppAuthorizationRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (app.hasShizukuProvider) {
+                    ExpressivePillChip(
+                        text = "Shizuku Client",
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                    )
+                }
             }
 
             Switch(

@@ -42,6 +42,25 @@
             </intent-filter>
         </activity>
 
+        <!-- Shizuku-compatible Permission Request Dialog Activity -->
+        <activity
+            android:name=".shizuku.ShizukuPermissionActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.MyApplication">
+            <intent-filter>
+                <action android:name="moe.shizuku.privileged.api.intent.action.REQUEST_PERMISSION" />
+                <action android:name="com.example.mozuku.ACTION_SHIZUKU_PERMISSION" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- UID-2000 Restricted Auth Bridge for MozukuPrivilegedServer -->
+        <provider
+            android:name=".shizuku.MozukuAuthProvider"
+            android:authorities="${applicationId}.shizuku_auth"
+            android:exported="true" />
+
         <!-- Pairing Notification Inline Reply Receiver -->
         <receiver
             android:name=".service.PairingReplyReceiver"

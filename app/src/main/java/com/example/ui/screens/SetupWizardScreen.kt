@@ -21,6 +21,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -669,14 +671,64 @@ private fun Step3DeveloperModeCard(
                     SetupChecklistRow(
                         number = "2",
                         title = "Tap 'Pair device with pairing code'",
-                        detail = "Mozuku pops up a live notification automatically when mDNS detects the pairing service.",
+                        detail = "Mozuku detects the pairing port automatically and runs SPAKE2+TLS pairing labeled 'mozuku' in Paired devices.",
                     )
                     SetupChecklistRow(
                         number = "3",
-                        title = "Enter code -> Auto-Redirect to Mozuku",
-                        detail = "Reply with the 6-digit code in the notification (or below) and Mozuku brings you straight back to Start!",
+                        title = "Enter 6-digit code -> Start UID-2000 Bridge",
+                        detail = "Reply in the notification (or below). Once paired, Mozuku connects ADB-over-TLS and activates Shizuku compatibility for ZArchiver.",
                     )
                 }
+            }
+
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ExpressivePillChip(
+                    text = if (service.adbPaired) "Paired ('mozuku')" else "Not Paired",
+                    containerColor = if (service.adbPaired) {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHigh
+                    },
+                    contentColor = if (service.adbPaired) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+                ExpressivePillChip(
+                    text = if (service.adbConnected) "ADB Connected" else "ADB Offline",
+                    containerColor = if (service.adbConnected) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHigh
+                    },
+                    contentColor = if (service.adbConnected) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+                ExpressivePillChip(
+                    text = if (service.shizukuBinderActive) {
+                        "Shizuku Binder UID ${service.shizukuServerUid}"
+                    } else {
+                        "Binder Pending"
+                    },
+                    containerColor = if (service.shizukuBinderActive) {
+                        MaterialTheme.colorScheme.tertiaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHigh
+                    },
+                    contentColor = if (service.shizukuBinderActive) {
+                        MaterialTheme.colorScheme.onTertiaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
             }
 
             Button(

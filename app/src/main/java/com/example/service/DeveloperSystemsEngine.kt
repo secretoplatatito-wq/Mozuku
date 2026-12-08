@@ -193,8 +193,15 @@ object AppInfoInspector {
 
 object DeveloperSelfTestRunner {
     suspend fun runAllTests(context: Context): List<SelfTestCaseResult> = withContext(Dispatchers.IO) {
-        MozukuLog.i("SelfTest", "Starting 8-point Developer Self-Test Suite...")
+        MozukuLog.i("SelfTest", "Starting 9-point Developer Self-Test Suite...")
         val results = listOf(
+            runCase("adb_shizuku", "ADB TLS Identity ('mozuku') & Conscrypt", "ADB & Shizuku") {
+                MozukuAdbEngine.ensureConscrypt()
+                val identity = MozukuAdbKeyStore.getOrCreate(context)
+                val sha = MozukuAdbKeyStore.certFingerprint(identity.certificate)
+                val ping = runCatching { rikka.shizuku.Shizuku.pingBinder() }.getOrDefault(false)
+                "Identity='${MozukuAdbEngine.ADB_DEVICE_NAME}' • Cert=$sha • BinderPing=$ping"
+            },
             runCase("vault", "Owner Password Vault Crypto", "Security") {
                 check(!DeveloperVault.verifyOwnerPassphrase("wrong_pass_123")) { "Rejected invalid" }
                 DeveloperVault.inspectVaultIntegrity()
@@ -227,7 +234,8 @@ object DeveloperSelfTestRunner {
             },
             runCase("pm", "Scoped PackageManager Query Speed", "System") {
                 val apps = PackageRepository(context).loadLauncherApps()
-                "Enumerated ${apps.size} launcher packages safely"
+                val shizukuClients = apps.count { it.hasShizukuProvider }
+                "Enumerated ${apps.size} launcher packages ($shizukuClients Shizuku-compatible)"
             },
             runCase("theme", "Material 3 Expressive 14 Palettes", "UI/UX") {
                 check(MozukuPalettes.size == 14) { "Expected 14 palettes" }

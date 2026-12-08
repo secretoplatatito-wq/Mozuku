@@ -6,6 +6,9 @@ import com.example.audio.UiSfxPreset
 import com.example.debug.LogEntry
 import com.example.debug.LogLevel
 import com.example.security.DeveloperVault
+import com.example.service.MozukuAdbEngine
+import com.example.service.MozukuServiceSnapshot
+import com.example.shizuku.MozukuAuthBridge
 import com.example.ui.IntroGateStage
 import com.example.ui.screens.formatBirthday
 import com.example.ui.theme.MozukuPalettes
@@ -73,5 +76,16 @@ class ExampleUnitTest {
             val tone = MozukuSfxEngine.synthesizeTone(wave, 440f, 660f, 100, 0.7f)
             assertTrue("Expected tone frames for ${wave.name}", tone.size >= 256)
         }
+    }
+
+    @Test
+    fun `adb engine identity and shizuku bridge constants are properly configured`() {
+        assertEquals("mozuku", MozukuAdbEngine.ADB_DEVICE_NAME)
+        assertEquals("/data/local/tmp/mozuku_auth.txt", MozukuAuthBridge.AUTH_FILE_PATH)
+        assertEquals("/data/local/tmp/mozuku_server.log", MozukuAuthBridge.SERVER_LOG_PATH)
+        val snap = MozukuServiceSnapshot()
+        assertFalse(snap.adbPaired)
+        assertFalse(snap.adbConnected)
+        assertFalse(snap.shizukuBinderActive)
     }
 }

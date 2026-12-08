@@ -121,6 +121,12 @@ dependencies {
   // implementation(libs.firebase.appcheck.debug)
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
+  implementation(libs.conscrypt.android)
+  implementation(libs.libadb.android)
+  implementation(libs.bcpkix.jdk15to18)
+  implementation(libs.shizuku.aidl)
+  implementation(libs.shizuku.api)
+  implementation(libs.shizuku.provider)
   // implementation(libs.logging.interceptor)
   // implementation(libs.moshi.kotlin)
   // implementation(libs.okhttp)
@@ -142,3 +148,10 @@ dependencies {
   // "ksp"(libs.androidx.room.compiler)
   // "ksp"(libs.moshi.kotlin.codegen)
 }
+
+configurations.configureEach {
+  if (name.startsWith("test") || name.contains("UnitTest")) {
+    exclude(group = "org.conscrypt", module = "conscrypt-android")
+  }
+}
+

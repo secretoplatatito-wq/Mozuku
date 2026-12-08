@@ -13,12 +13,15 @@ import com.example.debug.MozukuLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+import rikka.shizuku.Shizuku
+
 data class InstalledAppItem(
     val appName: String,
     val packageName: String,
     val versionName: String,
     val icon: Drawable?,
     val isSystemApp: Boolean,
+    val hasShizukuProvider: Boolean = false,
 )
 
 class PackageRepository(private val context: Context) {
@@ -57,6 +60,14 @@ class PackageRepository(private val context: Context) {
             val version = pkgInfo?.versionName ?: "1.0"
             val isSys = ((info.activityInfo?.applicationInfo?.flags ?: 0) and
                 android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
+            val shizukuProvider = runCatching {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    pm.resolveContentProvider("$pkg.shizuku", PackageManager.ComponentInfoFlags.of(0L)) != null
+                } else {
+                    @Suppress("DEPRECATION")
+                    pm.resolveContentProvider("$pkg.shizuku", 0) != null
+                }
+            }.getOrDefault(false)
 
             InstalledAppItem(
                 appName = label,
@@ -64,30 +75,58 @@ class PackageRepository(private val context: Context) {
                 versionName = version,
                 icon = icon,
                 isSystemApp = isSys,
+                hasShizukuProvider = shizukuProvider,
             )
-        }.sortedBy { it.appName.lowercase() }
+        }.sortedWith(
+            compareByDescending<InstalledAppItem> { it.hasShizukuProvider }
+                .thenBy { it.appName.lowercase() }
+        )
 
         val elapsed = System.currentTimeMillis() - startMs
+        val shizukuCount = apps.count { it.hasShizukuProvider }
         MozukuLog.i(
             "PackageManager",
-            "Queried ${apps.size} launcher apps in ${elapsed}ms (SDK ${Build.VERSION.SDK_INT})"
+            "Queried ${apps.size} launcher apps ($shizukuCount Shizuku-compatible) in ${elapsed}ms (SDK ${Build.VERSION.SDK_INT})"
         )
         apps
     }
 }
 
 object DiagnosticRunner {
-    /**
-     * Pure Android API diagnostic commands (zero shell subprocesses / sh -c calls)
-     * so Play Protect & OEM security scanners never flag shell execution heuristics.
-     */
     suspend fun runDiagnosticQuery(context: Context, query: String): String = withContext(Dispatchers.IO) {
-        val cmd = query.trim().lowercase()
-        MozukuLog.i("DiagnosticRunner", "> $cmd")
+        val raw = query.trim()
+        val cmd = raw.lowercase()
+        MozukuLog.i("DiagnosticRunner", "> $raw")
 
         val output = when {
-            cmd.isEmpty() -> "Try: env, appinfo, memory, storage, permissions, network, devmode, mdns, apps, sfx, vault, selftest, help"
-            cmd == "help" -> "Safe probes: env | appinfo | memory | storage | permissions | network | devmode | mdns | apps | sfx | vault | selftest"
+            cmd.isEmpty() -> "Try: env, adb, shizuku, binder, appinfo, memory, storage, permissions, network, devmode, mdns, apps, sfx, vault, selftest, help"
+            cmd == "help" -> "Probes: adb | shizuku | binder | env | appinfo | memory | storage | permissions | network | devmode | mdns | apps | sfx | vault | selftest | shell <cmd>"
+            cmd == "adb" -> {
+                val id = MozukuAdbKeyStore.getOrCreate(context)
+                val connected = MozukuAdbEngine.isAdbConnected(context)
+                val svc = MozukuServiceBridge.snapshot.value
+                "Identity='${MozukuAdbEngine.ADB_DEVICE_NAME}' • CertSHA=${MozukuAdbKeyStore.certFingerprint(id.certificate)} • Connected=$connected • PairedHost=${svc.activeHost}:${svc.activePort}"
+            }
+            cmd == "shizuku" || cmd == "binder" -> {
+                val ping = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
+                if (ping) {
+                    val uid = runCatching { Shizuku.getUid() }.getOrDefault(-1)
+                    val ver = runCatching { Shizuku.getVersion() }.getOrDefault(-1)
+                    val se = runCatching { Shizuku.getSELinuxContext() }.getOrDefault("?")
+                    "IShizukuService ACTIVE • ping=true • uid=$uid • api=v$ver • selinux=$se"
+                } else {
+                    "IShizukuService NOT ACTIVE (ping=false). Pair 'mozuku' & tap Start Mozuku."
+                }
+            }
+            cmd.startsWith("shell ") -> {
+                val shellCmd = raw.removePrefix("shell ").removePrefix("SHELL ").trim()
+                if (!MozukuAdbEngine.isAdbConnected(context)) {
+                    "ADB-over-TLS not connected. Pair & connect Wireless Debugging first."
+                } else {
+                    val res = MozukuAdbEngine.runShellCommand(context, shellCmd)
+                    if (res.success) res.output.ifBlank { "(empty output)" } else "ADB error: ${res.error}"
+                }
+            }
             cmd == "env" || cmd.contains("getprop") || cmd.contains("uname") || cmd == "id" -> {
                 DeviceEnvironmentInspector.capture(context).toFormattedReport()
             }
@@ -115,8 +154,9 @@ object DiagnosticRunner {
                 "status=${svc.statusLabel}, pairing=${svc.pairingHost}:${svc.pairingPort}, connect=${svc.activeHost}:${svc.activePort}"
             }
             cmd == "apps" -> {
-                val count = PackageRepository(context).loadLauncherApps().size
-                "Visible launcher packages: $count"
+                val all = PackageRepository(context).loadLauncherApps()
+                val shizukuApps = all.filter { it.hasShizukuProvider }.joinToString { it.packageName }
+                "Visible launcher apps: ${all.size} • Shizuku clients: ${shizukuApps.ifBlank { "none detected" }}"
             }
             cmd == "sfx" -> MozukuSfxEngine.inspectAudioSystem(context)
             cmd == "vault" -> com.example.security.DeveloperVault.inspectVaultIntegrity()
@@ -125,7 +165,7 @@ object DiagnosticRunner {
                 val pass = res.count { it.passed }
                 "SelfTest Suite: $pass/${res.size} passed -> " + res.joinToString("; ") { "${it.id}=${if (it.passed) "OK" else "FAIL"}" }
             }
-            else -> "Unknown probe '$query'. Try: help, env, appinfo, memory, storage, selftest, sfx, vault"
+            else -> "Unknown probe '$query'. Try: help, adb, shizuku, env, appinfo, memory, storage, selftest, sfx, vault"
         }
 
         MozukuLog.d("DiagnosticRunner", output)
@@ -133,13 +173,21 @@ object DiagnosticRunner {
     }
 
     suspend fun runSystemCompatibilityProbe(context: Context): String = withContext(Dispatchers.IO) {
-        MozukuLog.i("SystemProbe", "Running Android 17 / MagicOS 11 public API compatibility probe...")
+        MozukuLog.i("SystemProbe", "Running Android 17 / MagicOS 11 & Shizuku compatibility probe...")
         val env = DeviceEnvironmentInspector.capture(context)
         val net = inspectNetworkState(context)
-        val summary = "SDK ${env.sdkInt} (${env.androidRelease}) • DevMode=${env.developerOptionsEnabled} • $net"
+        val adbOk = MozukuAdbEngine.isAdbConnected(context)
+        val binderOk = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
+        val uid = if (binderOk) runCatching { Shizuku.getUid() }.getOrDefault(-1) else -1
+        val summary = "SDK ${env.sdkInt} (${env.androidRelease}) • ADB=$adbOk • ShizukuBinder=$binderOk (UID=$uid) • $net"
         MozukuLog.i("SystemProbe", summary)
         MozukuServiceBridge.updateSnapshot {
-            it.copy(binderCheckSummary = summary)
+            it.copy(
+                adbConnected = adbOk,
+                shizukuBinderActive = binderOk,
+                shizukuServerUid = uid,
+                binderCheckSummary = summary,
+            )
         }
         summary
     }

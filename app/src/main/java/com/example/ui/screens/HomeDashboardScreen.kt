@@ -76,8 +76,9 @@ fun HomeDashboardScreen(
 ) {
     val env = uiState.env
     val service = uiState.service
+    val isBinderLive = service.shizukuBinderActive
     val isRunning = service.status == MozukuCoreStatus.RUNNING ||
-        service.status == MozukuCoreStatus.PAIRED_REDIRECTING
+        service.shizukuBinderActive
 
     val carouselItems = listOf(
         CarouselHighlightItem(
@@ -255,10 +256,40 @@ fun HomeDashboardScreen(
                             valueContentColor = MaterialTheme.colorScheme.onSecondary,
                         )
                         DualToneBadge(
-                            label = "THEME",
-                            value = uiState.surfaceMode.label,
-                            valueBackground = MaterialTheme.colorScheme.tertiary,
-                            valueContentColor = MaterialTheme.colorScheme.onTertiary,
+                            label = "ADB DEVICE",
+                            value = when {
+                                service.adbConnected -> "'mozuku' (TLS)"
+                                service.adbPaired -> "'mozuku' paired"
+                                else -> "'mozuku' standby"
+                            },
+                            valueBackground = if (service.adbConnected || service.adbPaired) {
+                                MaterialTheme.colorScheme.secondary
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            },
+                            valueContentColor = if (service.adbConnected || service.adbPaired) {
+                                MaterialTheme.colorScheme.onSecondary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                        DualToneBadge(
+                            label = "SHIZUKU",
+                            value = if (isBinderLive) {
+                                "UID=${service.shizukuServerUid} • v${service.shizukuApiVersion}"
+                            } else {
+                                "Binder Offline"
+                            },
+                            valueBackground = if (isBinderLive) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.errorContainer
+                            },
+                            valueContentColor = if (isBinderLive) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                MaterialTheme.colorScheme.onErrorContainer
+                            },
                         )
                         if (uiState.birthdayMillis > 0L) {
                             DualToneBadge(
@@ -370,27 +401,44 @@ fun HomeDashboardScreen(
                     }
 
                     Surface(
+                        onClick = { viewModel.refreshBinderStatus() },
                         shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        color = if (isBinderLive) {
+                            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerLow
+                        },
+                        modifier = Modifier.testTag("binder_refresh_card"),
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(12.dp),
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Text(
                                 text = "Binder Check: ${service.binderCheckSummary}",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (isBinderLive) {
+                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                                 modifier = Modifier.weight(1f),
                             )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "Refresh",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Spacer(Modifier.width(4.dp))
                             Icon(
                                 imageVector = Icons.Rounded.Refresh,
-                                contentDescription = "Binder status",
+                                contentDescription = "Refresh Binder status",
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp),
+                                modifier = Modifier.size(18.dp),
                             )
                         }
                     }
