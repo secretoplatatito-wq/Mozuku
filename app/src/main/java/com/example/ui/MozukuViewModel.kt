@@ -8,6 +8,9 @@ import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.audio.MozukuSfxEngine
+import com.example.audio.SynthWaveform
+import com.example.audio.UiSfxPreset
 import com.example.data.MozukuPreferencesRepository
 import com.example.data.SurfaceMode
 import com.example.debug.DeviceEnvironmentInspector
@@ -15,12 +18,19 @@ import com.example.debug.DeviceEnvironmentSnapshot
 import com.example.debug.LogEntry
 import com.example.debug.LogLevel
 import com.example.debug.MozukuLog
+import com.example.security.DeveloperVault
+import com.example.service.AppComponentRunner
+import com.example.service.AppInfoInspector
+import com.example.service.AppRuntimeInfoSnapshot
+import com.example.service.DeveloperSelfTestRunner
 import com.example.service.DiagnosticRunner
 import com.example.service.InstalledAppItem
 import com.example.service.MozukuCoreStatus
 import com.example.service.MozukuServiceBridge
 import com.example.service.MozukuServiceSnapshot
 import com.example.service.PackageRepository
+import com.example.service.SelfTestCaseResult
+import com.example.ui.theme.SpringPreset
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +44,7 @@ enum class MozukuTab(val label: String) {
     HOME("Home"),
     SETUP("Setup"),
     APPS("Apps"),
+    DEV_LAB("Dev Lab"),
     DEBUG("Debug"),
     ABOUT("Repo"),
 }
@@ -43,10 +54,32 @@ enum class AppsSectionTab(val label: String) {
     HIDDEN_APPS("Hidden Apps"),
 }
 
+enum class IntroGateStage {
+    INTRO,
+    PROFILE,
+    SETUP_STEPS,
+}
+
+enum class DevLabSection(val label: String) {
+    SELF_TESTS("Logic & Tests"),
+    SFX_STUDIO("Sound (SFX)"),
+    APP_INFO("App Info"),
+    RUNNER_CMDS("Run & Cmds"),
+    UIX_SOURCE("UIX & Source"),
+}
+
 data class MozukuUiState(
-    val activeTab: MozukuTab = MozukuTab.SETUP,
+    val activeTab: MozukuTab = MozukuTab.HOME,
+    val devUnlocked: Boolean = false,
+    val devFailedAttempts: Int = 0,
+    val isSelfDestructing: Boolean = false,
+    val devLabSection: DevLabSection = DevLabSection.SELF_TESTS,
+    val introStage: IntroGateStage = IntroGateStage.INTRO,
     val setupStep: Int = 0,
+    val username: String = "",
+    val birthdayMillis: Long = 0L,
     val env: DeviceEnvironmentSnapshot? = null,
+    val appInfo: AppRuntimeInfoSnapshot? = null,
     val service: MozukuServiceSnapshot = MozukuServiceSnapshot(),
     val developerStepConfirmed: Boolean = false,
     val onboardingCompleted: Boolean = false,
@@ -58,15 +91,29 @@ data class MozukuUiState(
     val selectedLogFilter: LogLevel? = null,
     val logSearchQuery: String = "",
     val autoScrollLogs: Boolean = true,
-    val lastCommandOutput: String = "Ready. Enter a shell command or run a probe below.",
+    val lastCommandOutput: String = "Ready. Try: env, appinfo, memory, selftest, sfx, vault, help",
+    val lastAppRunOutput: String = "Tap any system screen or installed app below to test-launch with live logging.",
     val isRunningCommand: Boolean = false,
+    val selfTestResults: List<SelfTestCaseResult> = emptyList(),
+    val isRunningSelfTests: Boolean = false,
     val toastMessage: String? = null,
     val surfaceMode: SurfaceMode = SurfaceMode.DARK,
     val selectedPaletteIndex: Int = 0,
     val useWallpaperColors: Boolean = false,
     val customPrimaryHue: Float = 292f,
     val customSecondaryHue: Float = 142f,
-    val showThemeStudio: Boolean = false,
+    val expressiveAnimationsEnabled: Boolean = true,
+    val compactLayout: Boolean = false,
+    val autoRedirectOnPair: Boolean = true,
+    val sfxEnabled: Boolean = true,
+    val sfxVolume: Float = 0.72f,
+    val sfxPitchScale: Float = 1.0f,
+    val motionSpeed: Float = 1.0f,
+    val cardCornerDp: Float = 28f,
+    val backdropAlpha: Float = 1.0f,
+    val springPreset: SpringPreset = SpringPreset.BOUNCY,
+    val showTelemetryOverlay: Boolean = false,
+    val showOptionsStudio: Boolean = false,
 )
 
 class MozukuViewModel(application: Application) : AndroidViewModel(application) {
@@ -75,7 +122,10 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
     private val packageRepo = PackageRepository(appContext)
 
     private val _uiState = MutableStateFlow(
-        MozukuUiState(env = DeviceEnvironmentInspector.capture(appContext))
+        MozukuUiState(
+            env = DeviceEnvironmentInspector.capture(appContext),
+            appInfo = AppInfoInspector.capture(appContext),
+        )
     )
     val uiState: StateFlow<MozukuUiState> = _uiState.asStateFlow()
 
@@ -105,17 +155,31 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
     init {
         viewModelScope.launch {
             prefsRepo.preferencesFlow.collect { prefs ->
+                MozukuSfxEngine.configure(prefs.sfxEnabled, prefs.sfxVolume, prefs.sfxPitchScale)
                 _uiState.update { current ->
-                    val shouldSwitchToHome = prefs.onboardingCompleted && !current.onboardingCompleted && current.activeTab == MozukuTab.SETUP
                     current.copy(
+                        devUnlocked = prefs.devUnlocked,
+                        devFailedAttempts = prefs.devFailedAttempts,
                         onboardingCompleted = prefs.onboardingCompleted,
+                        username = prefs.username,
+                        birthdayMillis = prefs.birthdayMillis,
                         authorizedPackages = prefs.authorizedPackages,
-                        activeTab = if (shouldSwitchToHome) MozukuTab.HOME else current.activeTab,
                         surfaceMode = prefs.surfaceMode,
                         selectedPaletteIndex = prefs.selectedPaletteIndex,
                         useWallpaperColors = prefs.useWallpaperColors,
                         customPrimaryHue = prefs.customPrimaryHue,
                         customSecondaryHue = prefs.customSecondaryHue,
+                        expressiveAnimationsEnabled = prefs.expressiveAnimationsEnabled,
+                        compactLayout = prefs.compactLayout,
+                        autoRedirectOnPair = prefs.autoRedirectOnPair,
+                        sfxEnabled = prefs.sfxEnabled,
+                        sfxVolume = prefs.sfxVolume,
+                        sfxPitchScale = prefs.sfxPitchScale,
+                        motionSpeed = prefs.motionSpeed,
+                        cardCornerDp = prefs.cardCornerDp,
+                        backdropAlpha = prefs.backdropAlpha,
+                        springPreset = prefs.springPreset,
+                        showTelemetryOverlay = prefs.showTelemetryOverlay,
                     )
                 }
             }
@@ -138,31 +202,219 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun selectTab(tab: MozukuTab) {
+        MozukuSfxEngine.play(UiSfxPreset.NAV_WHOOSH)
         _uiState.update { it.copy(activeTab = tab) }
         MozukuLog.d("Navigation", "Switched tab to ${tab.name}")
     }
 
-    fun setThemeStudioVisible(visible: Boolean) {
-        _uiState.update { it.copy(showThemeStudio = visible) }
+    fun submitDeveloperPassword(candidate: String): Boolean {
+        if (DeveloperVault.verifyOwnerPassphrase(candidate)) {
+            MozukuSfxEngine.play(UiSfxPreset.SUCCESS_CHIME)
+            MozukuLog.i("OwnerVault", "Developer Mode password verified.")
+            viewModelScope.launch { prefsRepo.setDevUnlocked(true) }
+            _uiState.update {
+                it.copy(
+                    devUnlocked = true,
+                    devFailedAttempts = 0,
+                    isSelfDestructing = false,
+                    toastMessage = "Developer Mode unlocked!",
+                )
+            }
+            return true
+        }
+
+        val nextAttempts = _uiState.value.devFailedAttempts + 1
+        MozukuLog.w("OwnerVault", "Invalid password attempt #$nextAttempts of ${DeveloperVault.MAX_PASSWORD_ATTEMPTS}")
+        MozukuSfxEngine.play(UiSfxPreset.WARNING_THUD, force = true)
+        viewModelScope.launch { prefsRepo.setDevFailedAttempts(nextAttempts) }
+        val triggerWipe = nextAttempts >= DeveloperVault.MAX_PASSWORD_ATTEMPTS
+        _uiState.update {
+            it.copy(
+                devFailedAttempts = nextAttempts,
+                isSelfDestructing = triggerWipe,
+            )
+        }
+        return false
+    }
+
+    fun finalizeSelfDestructWipe() {
+        viewModelScope.launch {
+            runCatching { prefsRepo.clearAllPreferences() }
+            DeveloperVault.executeSelfDestructWipe(appContext)
+        }
+    }
+
+    fun lockDeveloperGate() {
+        viewModelScope.launch { prefsRepo.setDevUnlocked(false) }
+        _uiState.update {
+            it.copy(
+                devUnlocked = false,
+                devFailedAttempts = 0,
+                showOptionsStudio = false,
+            )
+        }
+    }
+
+    fun selectDevLabSection(section: DevLabSection) {
+        MozukuSfxEngine.play(UiSfxPreset.EXPRESSIVE_POP)
+        _uiState.update { it.copy(devLabSection = section) }
+    }
+
+    fun refreshAppInfo() {
+        val info = AppInfoInspector.capture(appContext)
+        refreshEnvironment()
+        _uiState.update { it.copy(appInfo = info, toastMessage = "App & hardware info refreshed") }
+        MozukuLog.i("AppInfo", "Captured runtime telemetry (${info.usedRamMb}/${info.totalRamMb}MB RAM)")
+    }
+
+    fun runSelfTestSuite() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isRunningSelfTests = true) }
+            val results = DeveloperSelfTestRunner.runAllTests(appContext)
+            val passCount = results.count { it.passed }
+            MozukuSfxEngine.play(
+                if (passCount == results.size) UiSfxPreset.SUCCESS_CHIME else UiSfxPreset.WARNING_THUD
+            )
+            _uiState.update {
+                it.copy(
+                    isRunningSelfTests = false,
+                    selfTestResults = results,
+                    toastMessage = "Self-Tests: $passCount/${results.size} passed",
+                )
+            }
+        }
+    }
+
+    fun updateSfxSettings(enabled: Boolean, volume: Float, pitchScale: Float) {
+        MozukuSfxEngine.configure(enabled, volume, pitchScale)
+        viewModelScope.launch { prefsRepo.setSfxSettings(enabled, volume, pitchScale) }
+    }
+
+    fun playSfxPreset(preset: UiSfxPreset) {
+        MozukuSfxEngine.play(preset, force = true)
+    }
+
+    fun playCustomSynth(waveform: SynthWaveform, freqHz: Float, durationMs: Int) {
+        MozukuSfxEngine.playCustomSynth(waveform, freqHz, durationMs, _uiState.value.sfxVolume)
+    }
+
+    fun updateMotionUixSettings(
+        motionSpeed: Float,
+        cardCornerDp: Float,
+        backdropAlpha: Float,
+        springPreset: SpringPreset,
+        showTelemetryOverlay: Boolean,
+    ) {
+        viewModelScope.launch {
+            prefsRepo.setMotionUixSettings(
+                motionSpeed = motionSpeed,
+                cardCornerDp = cardCornerDp,
+                backdropAlpha = backdropAlpha,
+                springPreset = springPreset,
+                showTelemetryOverlay = showTelemetryOverlay,
+            )
+        }
+    }
+
+    fun launchInstalledApp(packageName: String) {
+        val result = AppComponentRunner.launchInstalledApp(appContext, packageName)
+        _uiState.update { it.copy(lastAppRunOutput = result, toastMessage = result) }
+    }
+
+    fun launchSystemScreen(action: String, label: String) {
+        val result = AppComponentRunner.launchSystemAction(appContext, action, label)
+        _uiState.update { it.copy(lastAppRunOutput = result, toastMessage = result) }
+    }
+
+    fun buildFullSourceConfigDump(): String {
+        val s = _uiState.value
+        val info = s.appInfo ?: AppInfoInspector.capture(appContext)
+        return buildString {
+            appendLine("=== MOZUKU DEVELOPER SOURCE & UIX CONFIG SNAPSHOT ===")
+            appendLine("Repo: https://github.com/secretoplatatito-wq/Mozuku")
+            appendLine("Owner Gate: ${DeveloperVault.inspectVaultIntegrity()}")
+            appendLine("Username: @${s.username.ifBlank { "unset" }} • OnboardingCompleted=${s.onboardingCompleted}")
+            appendLine("Surface=${s.surfaceMode.name} • PaletteIndex=${s.selectedPaletteIndex} • WallpaperColors=${s.useWallpaperColors}")
+            appendLine("CustomHues=(${s.customPrimaryHue.toInt()}, ${s.customSecondaryHue.toInt()})")
+            appendLine("Motion: enabled=${s.expressiveAnimationsEnabled}, speed=${s.motionSpeed}x, corner=${s.cardCornerDp.toInt()}dp, spring=${s.springPreset.name}, backdropAlpha=${s.backdropAlpha}")
+            appendLine("SFX: enabled=${s.sfxEnabled}, volume=${(s.sfxVolume * 100).toInt()}%, pitch=${s.sfxPitchScale}x")
+            appendLine()
+            append(info.toFormattedReport(appContext))
+        }
+    }
+
+    fun setIntroStage(stage: IntroGateStage) {
+        _uiState.update { it.copy(introStage = stage) }
+        MozukuLog.i("OnboardingGate", "Intro stage -> ${stage.name}")
+    }
+
+    fun saveProfile(username: String, birthdayMillis: Long) {
+        val cleanName = username.trim()
+        viewModelScope.launch {
+            prefsRepo.saveUserProfile(cleanName, birthdayMillis)
+            MozukuLog.i("Profile", "Saved profile for @$cleanName")
+        }
+        _uiState.update {
+            it.copy(
+                username = cleanName,
+                birthdayMillis = birthdayMillis,
+                toastMessage = "Profile saved for @$cleanName",
+            )
+        }
+    }
+
+    fun replayIntroFromStart() {
+        viewModelScope.launch {
+            prefsRepo.setOnboardingCompleted(false)
+        }
+        _uiState.update {
+            it.copy(
+                onboardingCompleted = false,
+                introStage = IntroGateStage.INTRO,
+                setupStep = 0,
+                showOptionsStudio = false,
+            )
+        }
+    }
+
+    fun setOptionsStudioVisible(visible: Boolean) {
+        _uiState.update { it.copy(showOptionsStudio = visible) }
     }
 
     fun setSurfaceMode(mode: SurfaceMode) {
         viewModelScope.launch { prefsRepo.setSurfaceMode(mode) }
-        MozukuLog.d("ThemeStudio", "Surface mode -> ${mode.name}")
     }
 
     fun setSelectedPalette(index: Int) {
         viewModelScope.launch { prefsRepo.setSelectedPalette(index) }
-        MozukuLog.d("ThemeStudio", "Selected palette index=$index")
     }
 
     fun setUseWallpaperColors(enabled: Boolean) {
         viewModelScope.launch { prefsRepo.setUseWallpaperColors(enabled) }
-        MozukuLog.d("ThemeStudio", "Wallpaper-adaptive colors -> $enabled")
     }
 
     fun setCustomPaletteHues(primaryHue: Float, secondaryHue: Float) {
         viewModelScope.launch { prefsRepo.setCustomHues(primaryHue, secondaryHue) }
+    }
+
+    fun setExpressiveAnimations(enabled: Boolean) {
+        viewModelScope.launch { prefsRepo.setExpressiveAnimations(enabled) }
+    }
+
+    fun setCompactLayout(compact: Boolean) {
+        viewModelScope.launch { prefsRepo.setCompactLayout(compact) }
+    }
+
+    fun setAutoRedirectOnPair(enabled: Boolean) {
+        viewModelScope.launch { prefsRepo.setAutoRedirectOnPair(enabled) }
+    }
+
+    fun clearAllAuthorizedApps() {
+        viewModelScope.launch {
+            prefsRepo.clearAuthorizedPackages()
+            MozukuLog.i("AppAuth", "Cleared all authorized apps")
+            _uiState.update { it.copy(toastMessage = "Authorized apps reset") }
+        }
     }
 
     fun handleRedirectIntent(intent: Intent?) {
@@ -174,7 +426,7 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
                 it.copy(
                     activeTab = MozukuTab.HOME,
                     onboardingCompleted = true,
-                    toastMessage = "Wireless Debugging paired! Mozuku is ready to start.",
+                    toastMessage = "Wireless Debugging paired! Welcome to Mozuku.",
                 )
             }
         }
@@ -188,10 +440,6 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
                 developerStepConfirmed = state.developerStepConfirmed || snapshot.developerOptionsEnabled,
             )
         }
-        MozukuLog.d(
-            "EnvRefresh",
-            "notif=${snapshot.notificationsEnabled}/${snapshot.postNotificationsGranted}, devMode=${snapshot.developerOptionsEnabled}, adbWifi=${snapshot.wirelessAdbEnabled}"
-        )
     }
 
     fun setSetupStep(step: Int) {
@@ -206,19 +454,21 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
 
     fun completeSetupAndStart() {
         MozukuServiceBridge.activateMozukuEngine()
-        viewModelScope.launch { prefsRepo.setOnboardingCompleted(true) }
+        viewModelScope.launch {
+            prefsRepo.setOnboardingCompleted(true)
+        }
+        val who = _uiState.value.username.takeIf { it.isNotBlank() }?.let { "@$it" } ?: "friend"
         _uiState.update {
             it.copy(
                 onboardingCompleted = true,
                 activeTab = MozukuTab.HOME,
-                toastMessage = "Mozuku started! All systems active on Android ${Build.VERSION.RELEASE}.",
+                toastMessage = "Welcome $who! Mozuku unlocked on Android ${Build.VERSION.RELEASE}.",
             )
         }
     }
 
     fun restartGuidedSetup() {
         _uiState.update { it.copy(activeTab = MozukuTab.SETUP, setupStep = 0) }
-        MozukuLog.i("SetupWizard", "Restarted 3-step guided setup")
     }
 
     fun startWirelessPairingWatcher() {
@@ -294,28 +544,28 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
     fun runDiagnosticCommand(command: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(isRunningCommand = true) }
-            val output = DiagnosticRunner.runShellCommand(command)
+            val output = DiagnosticRunner.runDiagnosticQuery(appContext, command)
             _uiState.update { it.copy(isRunningCommand = false, lastCommandOutput = output) }
         }
     }
 
-    fun runBinderAndEnvProbe() {
+    fun runSystemProbe() {
         viewModelScope.launch {
             _uiState.update { it.copy(isRunningCommand = true) }
-            val result = DiagnosticRunner.runBinderAndSystemProbe(appContext)
+            val result = DiagnosticRunner.runSystemCompatibilityProbe(appContext)
             refreshEnvironment()
             _uiState.update {
                 it.copy(
                     isRunningCommand = false,
-                    lastCommandOutput = "Binder/System Probe: $result",
+                    lastCommandOutput = "System Probe: $result",
                 )
             }
         }
     }
 
     fun triggerNonFatalTestException() {
-        val simulated = IllegalStateException("Test non-fatal reflection/binder trace from Debug Console")
-        MozukuLog.recordSilentError("DebugTest", "SimulatedBinderProbe", simulated)
+        val simulated = IllegalStateException("Test non-fatal trace from Debug Console")
+        MozukuLog.recordSilentError("DebugTest", "SimulatedDiagnosticProbe", simulated)
         _uiState.update {
             it.copy(
                 lastCommandOutput = "Recorded test silent Throwable to disk log.",

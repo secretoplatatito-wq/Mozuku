@@ -69,12 +69,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.audio.MozukuSfxEngine
+import com.example.audio.UiSfxPreset
+import com.example.ui.theme.LocalExpressiveUixConfig
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Material 3 Expressive spring-physics card with corner shape morphing on press/selection.
+ * Material 3 Expressive spring-physics card with corner shape morphing on press/selection,
+ * synchronized with live UIX Studio settings and synthesized UI SFX.
  */
 @Composable
 fun ExpressiveSpringCard(
@@ -85,25 +90,27 @@ fun ExpressiveSpringCard(
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
+    val uix = LocalExpressiveUixConfig.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (isPressed && onClick != null) 0.968f else 1f,
+        targetValue = if (isPressed && onClick != null && uix.animationsEnabled) 0.968f else 1f,
         animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium,
+            dampingRatio = uix.springPreset.dampingRatio,
+            stiffness = uix.springPreset.stiffness * uix.motionSpeed,
         ),
         label = "cardScale",
     )
+    val baseCorner = uix.cardCornerDp.dp
     val cornerRadius by animateDpAsState(
         targetValue = when {
-            isPressed && onClick != null -> 16.dp
-            selected -> 20.dp
-            else -> 28.dp
+            isPressed && onClick != null -> (uix.cardCornerDp * 0.56f).dp
+            selected -> (uix.cardCornerDp * 0.72f).dp
+            else -> baseCorner
         },
         animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow,
+            dampingRatio = uix.springPreset.dampingRatio,
+            stiffness = uix.springPreset.stiffness * uix.motionSpeed,
         ),
         label = "cardCorner",
     )
@@ -112,7 +119,10 @@ fun ExpressiveSpringCard(
         Modifier.clickable(
             interactionSource = interactionSource,
             indication = null,
-            onClick = onClick,
+            onClick = {
+                MozukuSfxEngine.play(UiSfxPreset.SPRING_SNAP)
+                onClick()
+            },
         )
     } else {
         Modifier
@@ -142,12 +152,14 @@ fun ExpressiveScallopBadge(
     badgeColor: Color = MaterialTheme.colorScheme.primary,
     content: @Composable () -> Unit,
 ) {
+    val uix = LocalExpressiveUixConfig.current
+    val duration = (22000f / uix.motionSpeed.coerceIn(0.4f, 2.2f)).toInt().coerceAtLeast(6000)
     val infiniteTransition = rememberInfiniteTransition(label = "scallopSpin")
     val rotation by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 22000, easing = LinearEasing),
+            animation = tween(durationMillis = duration, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
         label = "scallopAngle",
@@ -160,7 +172,7 @@ fun ExpressiveScallopBadge(
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
-                .rotate(rotation),
+                .rotate(if (uix.animationsEnabled) rotation else 0f),
         ) {
             val cx = this.size.width / 2f
             val cy = this.size.height / 2f
@@ -603,3 +615,372 @@ fun ExpressiveGradientBanner(
         content()
     }
 }
+
+/**
+ * Animated organic shapes backdrop modeled directly after Orion Store's Material 3 Expressive canvas.
+ */
+@Composable
+fun OrionBackdropCanvas(
+    animate: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val uix = LocalExpressiveUixConfig.current
+    val duration = (7000f / uix.motionSpeed.coerceIn(0.4f, 2.2f)).toInt().coerceAtLeast(2500)
+    val infiniteTransition = rememberInfiniteTransition(label = "orionBlobs")
+    val drift by infiniteTransition.animateFloat(
+        initialValue = -1f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = duration, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "blobDrift",
+    )
+    val effectiveDrift = if (animate && uix.animationsEnabled) drift else 0f
+    val alphaFactor = uix.backdropAlpha.coerceIn(0f, 1.5f)
+    val c1 = MaterialTheme.colorScheme.primary.copy(alpha = (0.14f * alphaFactor).coerceIn(0f, 0.35f))
+    val c2 = MaterialTheme.colorScheme.secondary.copy(alpha = (0.12f * alphaFactor).coerceIn(0f, 0.32f))
+    val c3 = MaterialTheme.colorScheme.tertiary.copy(alpha = (0.12f * alphaFactor).coerceIn(0f, 0.32f))
+
+    Canvas(modifier = modifier.fillMaxSize()) {
+        drawCircle(
+            color = c1,
+            radius = size.minDimension * 0.36f,
+            center = Offset(
+                x = size.width * 0.88f + effectiveDrift * 18.dp.toPx(),
+                y = size.height * 0.10f - effectiveDrift * 14.dp.toPx(),
+            ),
+        )
+        drawCircle(
+            color = c2,
+            radius = size.minDimension * 0.28f,
+            center = Offset(
+                x = size.width * 0.10f - effectiveDrift * 16.dp.toPx(),
+                y = size.height * 0.86f + effectiveDrift * 12.dp.toPx(),
+            ),
+        )
+        drawCircle(
+            color = c3,
+            radius = size.minDimension * 0.20f,
+            center = Offset(
+                x = size.width * 0.82f - effectiveDrift * 12.dp.toPx(),
+                y = size.height * 0.72f - effectiveDrift * 16.dp.toPx(),
+            ),
+        )
+    }
+}
+
+/**
+ * Squishy Material 3 Expressive pill action button with corner morphing on press and UI SFX feedback.
+ */
+@Composable
+fun ExpressivePillButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    containerColor: Color = MaterialTheme.colorScheme.primary,
+    contentColor: Color = MaterialTheme.colorScheme.onPrimary,
+    sfxPreset: UiSfxPreset = UiSfxPreset.EXPRESSIVE_POP,
+    content: @Composable () -> Unit,
+) {
+    val uix = LocalExpressiveUixConfig.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed && enabled && uix.animationsEnabled) 0.94f else 1f,
+        animationSpec = spring(
+            dampingRatio = uix.springPreset.dampingRatio,
+            stiffness = uix.springPreset.stiffness * uix.motionSpeed,
+        ),
+        label = "pillBtnScale",
+    )
+    val corner by animateDpAsState(
+        targetValue = if (isPressed && enabled) 14.dp else 26.dp,
+        animationSpec = spring(
+            dampingRatio = uix.springPreset.dampingRatio,
+            stiffness = uix.springPreset.stiffness * uix.motionSpeed,
+        ),
+        label = "pillBtnCorner",
+    )
+
+    Surface(
+        onClick = {
+            MozukuSfxEngine.play(sfxPreset)
+            onClick()
+        },
+        enabled = enabled,
+        interactionSource = interactionSource,
+        shape = RoundedCornerShape(corner),
+        color = if (enabled) containerColor else MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = if (enabled) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier
+            .scale(scale)
+            .height(54.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.padding(horizontal = 20.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                content()
+            }
+        }
+    }
+}
+
+/**
+ * Material 3 Expressive shape-morphing loader inspired by m3e-canvas and Tomato.
+ * Cycles smoothly across rounded squircle, 4-lobe bloom, and 8-lobe starburst forms.
+ */
+@Composable
+fun ExpressiveShapeMorphLoader(
+    modifier: Modifier = Modifier,
+    size: Dp = 44.dp,
+    active: Boolean = true,
+    color: Color = MaterialTheme.colorScheme.primary,
+) {
+    val uix = LocalExpressiveUixConfig.current
+    val infiniteTransition = rememberInfiniteTransition(label = "m3eMorph")
+    val spin by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = (3600f / uix.motionSpeed.coerceIn(0.4f, 2.2f)).toInt().coerceAtLeast(1400),
+                easing = LinearEasing,
+            ),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "morphSpin",
+    )
+    val morphPhase by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2f * PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = (2600f / uix.motionSpeed.coerceIn(0.4f, 2.2f)).toInt().coerceAtLeast(1000),
+                easing = FastOutSlowInEasing,
+            ),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "morphPhase",
+    )
+
+    Canvas(
+        modifier = modifier
+            .size(size)
+            .rotate(if (active && uix.animationsEnabled) spin else 0f),
+    ) {
+        val cx = this.size.width / 2f
+        val cy = this.size.height / 2f
+        val baseR = this.size.minDimension * 0.40f
+        val w4 = if (active && uix.animationsEnabled) (sin(morphPhase) + 1f) * 0.5f else 0.35f
+        val w8 = if (active && uix.animationsEnabled) (cos(morphPhase) + 1f) * 0.5f else 0.15f
+        val path = Path()
+        val steps = 96
+        for (i in 0..steps) {
+            val theta = (i.toFloat() / steps) * (2f * PI.toFloat())
+            val r = baseR * (1f + 0.12f * w4 * cos(4f * theta) + 0.08f * w8 * sin(8f * theta))
+            val x = cx + r * cos(theta)
+            val y = cy + r * sin(theta)
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        path.close()
+        drawPath(path = path, color = color.copy(alpha = 0.22f))
+        drawPath(
+            path = path,
+            color = color,
+            style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
+        )
+    }
+}
+
+/**
+ * Connected Material 3 Expressive Split Button modeled after m3e-canvas magnetic button pairs.
+ */
+@Composable
+fun ExpressiveSplitButton(
+    primaryLabel: String,
+    primaryIcon: ImageVector,
+    onPrimaryClick: () -> Unit,
+    secondaryIcon: ImageVector,
+    secondaryContentDescription: String,
+    onSecondaryClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val uix = LocalExpressiveUixConfig.current
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Surface(
+            onClick = {
+                MozukuSfxEngine.play(UiSfxPreset.EXPRESSIVE_POP)
+                onPrimaryClick()
+            },
+            shape = RoundedCornerShape(
+                topStart = (uix.cardCornerDp * 0.9f).dp,
+                bottomStart = (uix.cardCornerDp * 0.9f).dp,
+                topEnd = 8.dp,
+                bottomEnd = 8.dp,
+            ),
+            color = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier
+                .weight(1f)
+                .height(52.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            ) {
+                Icon(primaryIcon, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(text = primaryLabel, style = MaterialTheme.typography.labelLarge)
+            }
+        }
+
+        Surface(
+            onClick = {
+                MozukuSfxEngine.play(UiSfxPreset.SPRING_SNAP)
+                onSecondaryClick()
+            },
+            shape = RoundedCornerShape(
+                topStart = 8.dp,
+                bottomStart = 8.dp,
+                topEnd = (uix.cardCornerDp * 0.9f).dp,
+                bottomEnd = (uix.cardCornerDp * 0.9f).dp,
+            ),
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.size(width = 58.dp, height = 52.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(secondaryIcon, contentDescription = secondaryContentDescription)
+            }
+        }
+    }
+}
+
+/**
+ * Tomato-inspired rounded-cap Material 3 Expressive ring gauge with animated sweep.
+ */
+@Composable
+fun ExpressiveRingGauge(
+    progress: Float,
+    centerLabel: String,
+    subLabel: String,
+    modifier: Modifier = Modifier,
+    size: Dp = 92.dp,
+    activeColor: Color = MaterialTheme.colorScheme.primary,
+    trackColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+) {
+    val uix = LocalExpressiveUixConfig.current
+    val animatedSweep by animateFloatAsState(
+        targetValue = progress.coerceIn(0f, 1f) * 300f,
+        animationSpec = spring(
+            dampingRatio = uix.springPreset.dampingRatio,
+            stiffness = uix.springPreset.stiffness * uix.motionSpeed,
+        ),
+        label = "ringSweep",
+    )
+
+    Box(
+        modifier = modifier.size(size),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val strokePx = 8.dp.toPx()
+            val inset = strokePx / 2f
+            val arcSize = androidx.compose.ui.geometry.Size(
+                width = this.size.width - strokePx,
+                height = this.size.height - strokePx,
+            )
+            drawArc(
+                color = trackColor,
+                startAngle = 120f,
+                sweepAngle = 300f,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
+                style = Stroke(width = strokePx, cap = StrokeCap.Round),
+            )
+            drawArc(
+                color = activeColor,
+                startAngle = 120f,
+                sweepAngle = animatedSweep,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
+                style = Stroke(width = strokePx, cap = StrokeCap.Round),
+            )
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = centerLabel,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = subLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/**
+ * Live kinetic equalizer bar strip for the UI SFX Sound Testing Studio.
+ */
+@Composable
+fun ExpressiveKineticWaveform(
+    active: Boolean,
+    barCount: Int = 18,
+    modifier: Modifier = Modifier,
+    barColor: Color = MaterialTheme.colorScheme.primary,
+) {
+    val uix = LocalExpressiveUixConfig.current
+    val infiniteTransition = rememberInfiniteTransition(label = "sfxBars")
+    val phase by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2f * PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 900, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "barPhase",
+    )
+
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(42.dp),
+    ) {
+        val stepW = size.width / barCount
+        val barW = (stepW * 0.55f).coerceAtLeast(4f)
+        for (i in 0 until barCount) {
+            val wave = if (active && uix.animationsEnabled) {
+                0.22f + 0.78f * abs(sin(phase + i * 0.45f))
+            } else {
+                0.22f + 0.35f * abs(sin(i * 0.6f))
+            }
+            val barH = size.height * wave
+            val left = i * stepW + (stepW - barW) / 2f
+            val top = (size.height - barH) / 2f
+            drawRoundRect(
+                color = if (active) barColor else barColor.copy(alpha = 0.45f),
+                topLeft = Offset(left, top),
+                size = androidx.compose.ui.geometry.Size(barW, barH),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(barW / 2f, barW / 2f),
+            )
+        }
+    }
+}
+
+

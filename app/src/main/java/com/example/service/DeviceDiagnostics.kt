@@ -4,7 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
+import com.example.audio.MozukuSfxEngine
 import com.example.debug.DeviceEnvironmentInspector
 import com.example.debug.MozukuLog
 import kotlinx.coroutines.Dispatchers
@@ -74,58 +77,80 @@ class PackageRepository(private val context: Context) {
 }
 
 object DiagnosticRunner {
-    suspend fun runShellCommand(command: String): String = withContext(Dispatchers.IO) {
-        val trimmed = command.trim()
-        if (trimmed.isEmpty()) return@withContext "Empty command."
-        MozukuLog.i("CommandRunner", "$ $trimmed")
-        val result = runCatching {
-            val process = ProcessBuilder("sh", "-c", trimmed)
-                .redirectErrorStream(true)
-                .start()
-            val output = process.inputStream.bufferedReader().use { it.readText() }
-            val exitCode = process.waitFor()
-            val summary = buildString {
-                if (output.isNotBlank()) {
-                    appendLine(output.trimEnd())
-                }
-                append("[exit code: $exitCode]")
+    /**
+     * Pure Android API diagnostic commands (zero shell subprocesses / sh -c calls)
+     * so Play Protect & OEM security scanners never flag shell execution heuristics.
+     */
+    suspend fun runDiagnosticQuery(context: Context, query: String): String = withContext(Dispatchers.IO) {
+        val cmd = query.trim().lowercase()
+        MozukuLog.i("DiagnosticRunner", "> $cmd")
+
+        val output = when {
+            cmd.isEmpty() -> "Try: env, appinfo, memory, storage, permissions, network, devmode, mdns, apps, sfx, vault, selftest, help"
+            cmd == "help" -> "Safe probes: env | appinfo | memory | storage | permissions | network | devmode | mdns | apps | sfx | vault | selftest"
+            cmd == "env" || cmd.contains("getprop") || cmd.contains("uname") || cmd == "id" -> {
+                DeviceEnvironmentInspector.capture(context).toFormattedReport()
             }
-            MozukuLog.d("CommandRunner", summary)
-            summary
-        }.getOrElse { t ->
-            MozukuLog.recordSilentError("CommandRunner", "exec($trimmed)", t)
-            "Error: ${t.javaClass.simpleName}: ${t.message}"
+            cmd == "appinfo" -> AppInfoInspector.capture(context).toFormattedReport(context)
+            cmd == "memory" || cmd == "ram" -> {
+                val info = AppInfoInspector.capture(context)
+                "RAM: ${info.usedRamMb}/${info.totalRamMb} MB • JVM Heap: ${info.heapUsedMb}/${info.heapMaxMb} MB"
+            }
+            cmd == "storage" -> {
+                val info = AppInfoInspector.capture(context)
+                val logBytes = MozukuLog.diskSizeFlow().value
+                "Free Storage: ${"%.1f".format(info.storageFreeGb)}/${"%.1f".format(info.storageTotalGb)} GB • Logs: ${logBytes}B"
+            }
+            cmd == "permissions" || cmd == "perms" -> {
+                val env = DeviceEnvironmentInspector.capture(context)
+                "POST_NOTIF=${env.postNotificationsGranted}, SystemNotif=${env.notificationsEnabled}, DevMode=${env.developerOptionsEnabled}"
+            }
+            cmd == "network" || cmd == "wifi" -> inspectNetworkState(context)
+            cmd == "devmode" -> {
+                val snap = DeviceEnvironmentInspector.capture(context)
+                "dev_enabled=${snap.developerOptionsEnabled}, adb_usb=${snap.usbAdbEnabled}, adb_wifi=${snap.wirelessAdbEnabled}"
+            }
+            cmd == "mdns" -> {
+                val svc = MozukuServiceBridge.snapshot.value
+                "status=${svc.statusLabel}, pairing=${svc.pairingHost}:${svc.pairingPort}, connect=${svc.activeHost}:${svc.activePort}"
+            }
+            cmd == "apps" -> {
+                val count = PackageRepository(context).loadLauncherApps().size
+                "Visible launcher packages: $count"
+            }
+            cmd == "sfx" -> MozukuSfxEngine.inspectAudioSystem(context)
+            cmd == "vault" -> com.example.security.DeveloperVault.inspectVaultIntegrity()
+            cmd == "selftest" -> {
+                val res = DeveloperSelfTestRunner.runAllTests(context)
+                val pass = res.count { it.passed }
+                "SelfTest Suite: $pass/${res.size} passed -> " + res.joinToString("; ") { "${it.id}=${if (it.passed) "OK" else "FAIL"}" }
+            }
+            else -> "Unknown probe '$query'. Try: help, env, appinfo, memory, storage, selftest, sfx, vault"
         }
-        result
+
+        MozukuLog.d("DiagnosticRunner", output)
+        output
     }
 
-    suspend fun runBinderAndSystemProbe(context: Context): String = withContext(Dispatchers.IO) {
-        MozukuLog.i("BinderProbe", "Running Android 17 / MagicOS 11 Binder & System probe...")
+    suspend fun runSystemCompatibilityProbe(context: Context): String = withContext(Dispatchers.IO) {
+        MozukuLog.i("SystemProbe", "Running Android 17 / MagicOS 11 public API compatibility probe...")
         val env = DeviceEnvironmentInspector.capture(context)
-        MozukuLog.d("BinderProbe", env.toFormattedReport())
-
-        // Safely probe android.os.ServiceManager for Shizuku/Mozuku binder visibility
-        val binderResult = MozukuLog.safeReflect("BinderProbe", "ServiceManager.checkService(user_service)") {
-            val smClass = Class.forName("android.os.ServiceManager")
-            val checkService = smClass.getMethod("checkService", String::class.java)
-            val shizukuBinder = checkService.invoke(null, "shizuku")
-            val activityBinder = checkService.invoke(null, Context.ACTIVITY_SERVICE)
-            "shizuku_binder=${shizukuBinder != null}, activity_binder=${activityBinder != null}"
-        }
-
-        val summary = binderResult.fold(
-            onSuccess = {
-                MozukuLog.i("BinderProbe", "Binder reflection check succeeded: $it")
-                it
-            },
-            onFailure = {
-                "Restricted on current OS policy (${it.javaClass.simpleName}); fallback active"
-            }
-        )
-
+        val net = inspectNetworkState(context)
+        val summary = "SDK ${env.sdkInt} (${env.androidRelease}) • DevMode=${env.developerOptionsEnabled} • $net"
+        MozukuLog.i("SystemProbe", summary)
         MozukuServiceBridge.updateSnapshot {
             it.copy(binderCheckSummary = summary)
         }
         summary
+    }
+
+    private fun inspectNetworkState(context: Context): String {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            ?: return "ConnectivityManager unavailable"
+        val active = cm.activeNetwork ?: return "No active network"
+        val caps = cm.getNetworkCapabilities(active) ?: return "Network capabilities unavailable"
+        val wifi = caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+        val cell = caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+        return "WiFi=$wifi, Cellular=$cell"
     }
 }

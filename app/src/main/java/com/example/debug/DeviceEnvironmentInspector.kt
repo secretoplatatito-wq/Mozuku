@@ -1,7 +1,6 @@
 package com.example.debug
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -32,7 +31,7 @@ data class DeviceEnvironmentSnapshot(
         appendLine("Device           : $manufacturer $model ($device)")
         appendLine("Android OS       : Android $androidRelease (SDK $sdkInt, codename=$codename)")
         appendLine("Android 17+ Ready: $isAndroid17OrNewer")
-        appendLine("MagicOS Version  : $magicOsVersion (Honor/MagicOS=$isHonorMagicOs)")
+        appendLine("MagicOS / OEM    : $magicOsVersion (Honor/MagicOS=$isHonorMagicOs)")
         appendLine("Build Display    : $buildDisplay")
         appendLine("Process PID      : $pid")
         appendLine("Notifications    : systemEnabled=$notificationsEnabled, permissionGranted=$postNotificationsGranted")
@@ -43,34 +42,16 @@ data class DeviceEnvironmentSnapshot(
 
 object DeviceEnvironmentInspector {
 
-    @SuppressLint("PrivateApi")
-    fun readSystemProperty(key: String): String {
-        val fromReflection = runCatching {
-            val spClass = Class.forName("android.os.SystemProperties")
-            val getMethod = spClass.getMethod("get", String::class.java, String::class.java)
-            (getMethod.invoke(null, key, "") as? String)?.trim().orEmpty()
-        }.getOrDefault("")
-        if (fromReflection.isNotEmpty()) return fromReflection
-
-        return runCatching {
-            val process = ProcessBuilder("getprop", key)
-                .redirectErrorStream(true)
-                .start()
-            val output = process.inputStream.bufferedReader().use { it.readText().trim() }
-            process.waitFor()
-            output
-        }.getOrDefault("")
-    }
-
     fun capture(context: Context): DeviceEnvironmentSnapshot {
-        val magicVersion = listOf(
-            "ro.build.version.magic",
-            "ro.honor.build.version",
-            "ro.build.version.emui",
-            "msc.config.magic_version"
-        ).firstNotNullOfOrNull { prop ->
-            readSystemProperty(prop).takeIf { it.isNotBlank() }
-        } ?: "Not reported (Standard AOSP / OEM)"
+        val isMagicOs = Build.MANUFACTURER.equals("HONOR", ignoreCase = true) ||
+            Build.BRAND.equals("HONOR", ignoreCase = true) ||
+            (Build.DISPLAY?.contains("Magic", ignoreCase = true) == true)
+
+        val magicVersion = if (isMagicOs) {
+            Build.DISPLAY?.takeIf { it.isNotBlank() } ?: "Honor MagicOS"
+        } else {
+            "${Build.MANUFACTURER} (${Build.DISPLAY ?: "AOSP"})"
+        }
 
         val notificationsEnabled = runCatching {
             NotificationManagerCompat.from(context).areNotificationsEnabled()
@@ -105,10 +86,6 @@ object DeviceEnvironmentInspector {
         val isAndroid17 = Build.VERSION.SDK_INT >= 36 ||
             codename.equals("CinnamonBun", ignoreCase = true) ||
             Build.VERSION.RELEASE.startsWith("17")
-
-        val isMagicOs = Build.MANUFACTURER.equals("HONOR", ignoreCase = true) ||
-            magicVersion.contains("Magic", ignoreCase = true) ||
-            readSystemProperty("ro.build.version.magic").isNotBlank()
 
         return DeviceEnvironmentSnapshot(
             manufacturer = Build.MANUFACTURER,

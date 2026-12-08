@@ -169,12 +169,12 @@ fun AboutRepoScreen(
             }
 
             FilledTonalButton(
-                onClick = { viewModel.setThemeStudioVisible(true) },
+                onClick = { viewModel.setOptionsStudioVisible(true) },
                 shape = RoundedCornerShape(18.dp),
             ) {
                 Icon(Icons.Rounded.ColorLens, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Customize Theme & 14 Palettes")
+                Text("Open Options & 14 Palettes")
             }
 
             Text(

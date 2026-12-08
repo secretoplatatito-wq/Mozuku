@@ -93,6 +93,7 @@ fun SetupWizardScreen(
     uiState: MozukuUiState,
     viewModel: MozukuViewModel,
     modifier: Modifier = Modifier,
+    headerNote: String? = null,
 ) {
     val context = LocalContext.current
     val env = uiState.env
@@ -169,6 +170,14 @@ fun SetupWizardScreen(
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
+                        if (!headerNote.isNullOrBlank()) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = headerNote,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
+                            )
+                        }
                         Spacer(modifier = Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             ExpressivePillChip(
@@ -186,12 +195,12 @@ fun SetupWizardScreen(
                         }
                     }
                     FilledTonalIconButton(
-                        onClick = { viewModel.setThemeStudioVisible(true) },
+                        onClick = { viewModel.setOptionsStudioVisible(true) },
                         modifier = Modifier.testTag("setup_theme_studio_button"),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.ColorLens,
-                            contentDescription = "Open Theme Studio",
+                            contentDescription = "Open Options & Theme Studio",
                         )
                     }
                 }

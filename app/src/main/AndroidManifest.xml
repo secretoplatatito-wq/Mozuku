@@ -4,17 +4,13 @@
     <!-- Step 1 Notification Gate & Wireless Debugging Pairing Notification -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Local Wireless Debugging mDNS Discovery (NsdManager) & Loopback/ADB Socket Checks -->
+    <!-- Local Wireless Debugging mDNS Discovery (NsdManager) -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
 
-    <!-- Background Wireless Debugging Discovery & Pairing Foreground Service -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-
-    <!-- Play-policy compliant queries for launcher apps in Authorized Apps manager -->
+    <!-- Scoped queries for launcher apps in Authorized Apps manager -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -24,7 +20,8 @@
 
     <application
         android:name=".MozukuApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
@@ -44,12 +41,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!-- Wireless Debugging mDNS Discovery & Pairing Notification Service -->
-        <service
-            android:name=".service.WirelessPairingService"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
 
         <!-- Pairing Notification Inline Reply Receiver -->
         <receiver

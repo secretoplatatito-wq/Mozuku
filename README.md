@@ -80,10 +80,10 @@
 <details>
 <summary><strong>🔍 Mozuku does not have any trackers — verify everything it runs!</strong></summary>
 
-- **Zero Analytics / Zero Ads / Zero Telemetry**: Mozuku sends zero data to external servers.
+- **Zero Analytics / Zero Ads / Zero Telemetry**: Mozuku sends zero data to external servers (`allowBackup="false"`, `usesCleartextTraffic="false"`).
 - **Zero Broad Storage Permissions**: Rolling debug logs are written exclusively to your app-scoped `getExternalFilesDir("logs")` folder and shared only when you explicitly tap **Download / Share Log**.
-- **Minimal Queries**: Uses scoped `ACTION_MAIN` + `CATEGORY_LAUNCHER` package queries instead of broad `QUERY_ALL_PACKAGES` scanning.
-- **Inspectable Source**: Every mDNS probe, Binder reflection call, and shell command is logged live in the in-app **Debug Console**.
+- **No Shell Subprocesses or Hidden Reflection**: Built with pure public Android SDK APIs (`NsdManager`, `PackageManager`, `Settings.Global`, `NotificationManagerCompat`) — zero `sh -c` calls and zero private API reflection so OEM scanners stay clean.
+- **Signed Release APK Builds**: GitHub Releases distribute non-debuggable `:app:assembleRelease` APKs rather than debug builds.
 
 </details>
 
@@ -92,8 +92,8 @@
 ## Table of Contents
 
 - [Why Mozuku Exists](#-why-mozuku-exists)
-- [Guided 3-Step Setup Flow](#-guided-3-step-setup-flow)
-- [Material 3 Expressive & Theme Studio](#-material-3-expressive--theme-studio)
+- [Animated Intro, Profile & Pre-Access Setup Gate](#-animated-intro-profile--pre-access-setup-gate)
+- [Material 3 Expressive & Options Studio](#-material-3-expressive--options-studio)
 - [Crash-Proof Background Debug & Log System](#-crash-proof-background-debug--log-system)
 - [CI/CD & Automated GitHub APK Releases](#-cicd--automated-github-apk-releases)
 - [If the App or CI Build Is Failing (Troubleshooting)](#-if-the-app-or-ci-build-is-failing-troubleshooting)
@@ -107,58 +107,59 @@
 Upstream **Shizuku** is powerful, but first-time setup on modern OEM skins like **Honor MagicOS 11** and **Android 17** breaks easily when notification permissions are silently blocked, Developer Options toggles are buried, or `NsdManager` pairing services stall without feedback.
 
 **Mozuku** solves this with:
-1. **An enforced 3-step guided setup** that refuses to let you skip prerequisites and automatically redirects back into Mozuku once paired.
-2. **Android 17 & MagicOS 11 hardening** (`ServiceInfoCallback` mDNS resolution on API 34+, strict `FLAG_MUTABLE` scoping on `RemoteInput` only, safe `startForeground` fallbacks, and safe `SystemProperties` reflection).
-3. **A native Jetpack Compose Material 3 Expressive UI** inspired by [Orion Store](https://github.com/RookieEnough/Orion-Store).
-4. **A standalone, crash-proof Debug & Real-Time Logcat System** so every exception, Binder failure, or mDNS discovery event can be exported in one tap.
+1. **An Animated Intro, Username & Birthday profile gate, and pre-access 3-step setup** that unlocks the main dashboard only after prerequisites pass.
+2. **Android 17 & MagicOS 11 hardening** (`ServiceInfoCallback` mDNS resolution on API 34+, strict `FLAG_MUTABLE` scoping on `RemoteInput` only, pure public SDK inspections, and zero background service/debug flags).
+3. **A native Jetpack Compose Material 3 Expressive UI** inspired by [Orion Store](https://github.com/RookieEnough/Orion-Store) with animated backdrops, spring physics, and shape morphing.
+4. **A standalone, crash-proof Debug & Real-Time Logcat System** so every exception, mDNS discovery event, or diagnostic check can be exported in one tap.
 
 ---
 
-## Guided 3-Step Setup Flow
+## Animated Intro, Profile & Pre-Access Setup Gate
 
 ```
-┌───────────────────────────┐     ┌──────────────────────────────────┐     ┌────────────────────────────────────────┐
-│  Step 1: Notifications    │     │  Step 2: Device Info             │     │  Step 3: Developer Mode & Redirect     │
-│                           │     │                                  │     │                                        │
-│ • Requests POST_NOTIF     │ ──▶ │ • Opens Settings -> About Phone  │ ──▶ │ • Starts WirelessPairingService (mDNS) │
-│ • Checks system toggle    │     │ • Guides Build Number x7 taps    │     │ • Opens Developer Options directly     │
-│ • LOCKS "Next" until ON   │     │ • Auto-detects Dev Mode on resume│     │ • Pops pairing notif -> Auto-Redirects │
-└───────────────────────────┘     └──────────────────────────────────┘     └────────────────────────────────────────┘
+┌──────────────────────┐     ┌─────────────────────────┐     ┌────────────────────────────────────────┐
+│  Stage 1: Intro      │     │  Stage 2: Profile       │     │  Stage 3: Pre-Access 3-Step Setup      │
+│                      │     │                         │     │                                        │
+│ • Orion backdrop     │ ──▶ │ • Username input        │ ──▶ │ 1. Notifications ON (locks Next)       │
+│ • Rotating emblem    │     │ • Birthday DatePicker   │     │ 2. Open Device Info + Dev Mode check   │
+│ • Expressive motion  │     │ • Persisted in DataStore│     │ 3. Dev Options + mDNS Pairing Redirect │
+└──────────────────────┘     └─────────────────────────┘     └────────────────────────────────────────┘
 ```
 
-| Step | Behavior | Android 17 / MagicOS 11 Safeguard |
+| Stage / Step | Behavior | Android 17 / MagicOS 11 Safeguard |
 | :--- | :--- | :--- |
-| **1. Turn On Notifications** | **Next** stays disabled until both `POST_NOTIFICATIONS` and system notifications are enabled. | Automatically re-checks on `ON_RESUME` if the user enables notifications in Honor Settings. |
+| **Intro & Profile** | Animated hero intro followed by **Username** and **Birthday** (`DatePickerDialog`) saved in `DataStore`. | Bottom navigation remains locked until onboarding completes. |
+| **1. Turn On Notifications** | **Next** stays disabled until both `POST_NOTIFICATIONS` and system notifications are enabled. | Automatically re-checks on `ON_RESUME` if notifications are toggled in Honor Settings. |
 | **2. Open Device Info** | Launches `ACTION_DEVICE_INFO_SETTINGS` with step-by-step Build Number / MagicOS version instructions. | Reads `Settings.Global.DEVELOPMENT_SETTINGS_ENABLED` live when returning to Mozuku. |
-| **3. Developer Mode & Redirect** | Starts `WirelessPairingService`, discovers `_adb-tls-pairing._tcp.` & `_adb-tls-connect._tcp.`, and posts an inline-reply notification. | Uses `NsdManager.ServiceInfoCallback` on API 34–37 and `PendingIntent.FLAG_MUTABLE` strictly for `RemoteInput`. |
+| **3. Developer Mode & Redirect** | Starts in-process `NsdManager` mDNS discovery (`_adb-tls-pairing._tcp.` & `_adb-tls-connect._tcp.`) and posts an inline-reply notification. | Uses `NsdManager.ServiceInfoCallback` on API 34–37 and `PendingIntent.FLAG_MUTABLE` strictly for `RemoteInput`. |
 
 ---
 
-## Material 3 Expressive & Theme Studio
+## Material 3 Expressive & Options Studio
 
 Inspired by **Orion Store's** native Compose architecture:
 
-- **Spring Motion & Shape Morphing**: Cards morph corner radii (`28.dp` ↔ `16.dp`) with `Spring.DampingRatioMediumBouncy`, paired with a rotating scalloped emblem behind the Mozuku icon.
+- **Spring Motion & Shape Morphing**: Cards morph corner radii (`28.dp` ↔ `16.dp`) with `Spring.DampingRatioMediumBouncy`, paired with an animated `OrionBackdropCanvas` and rotating scalloped badge.
 - **Animated Scroll-to-Top FAB**: In **Apps** (**My Apps** & **Hidden Apps** pill tabs) and **Debug Console**, an animated FAB springs in after scrolling down to jump smoothly back to the top.
 - **Steadier Fixed-Height Carousel**: The Home highlight strip maintains an exact `164.dp` height so cards below never jump while swiping.
-- **Theme Studio**:
+- **Options Studio**:
+  - **Profile Editor**: Update **Username** and **Birthday**, toggle Expressive Motion, Compact App Cards, and Pairing Auto-Redirect
   - **4 Surface Themes**: `Light`, `Dusk`, `Dark`, and true `OLED` (`#000000`)
   - **14 Curated Palettes** (*Mozuku Orchid*, *Orion Indigo*, *Cyber Mint*, *Sakura Pulse*, *Emerald Matrix*, *Solar Flare*, *Oceanic Cyan*, *Crimson Velvet*, *Lavender Haze*, *Tangerine Pop*, *Cobalt Drift*, *Lime Voltage*, *Rosewood Dusk*, *Nordic Glacier*)
-  - **Wallpaper-Adaptive Colors**: Material You dynamic accents on Android 12+
-  - **Custom Palette Maker**: Interactive Primary & Accent Hue sliders persisted in `DataStore`
+  - **Wallpaper-Adaptive Colors** & **Custom Palette Maker**: Interactive Primary & Accent Hue sliders persisted in `DataStore`
 
 ---
 
 ## Crash-Proof Background Debug & Log System
 
-Initialized inside `MozukuApplication.onCreate()` before any UI or service starts:
+Initialized inside `MozukuApplication.onCreate()` before any UI starts:
 
 | Component | File | Responsibility |
 | :--- | :--- | :--- |
-| **Global Crash Catcher** | `CrashHandler.kt` | Hooks `Thread.setDefaultUncaughtExceptionHandler` to flush stack trace, timestamp, device model, `ro.build.version.magic`, Android SDK, and permission states before exit. |
-| **Real-Time Collector** | `LogcatCollector.kt` | Supervised `Dispatchers.IO` coroutine capturing `MozukuLog.d/i/w/e()` and PID-filtered `logcat` lines (mDNS, `PackageManager`, Binder probes). |
+| **Global Crash Catcher** | `CrashHandler.kt` | Hooks `Thread.setDefaultUncaughtExceptionHandler` to flush stack trace, timestamp, device model, Honor/MagicOS fingerprint, Android SDK, and permission states before exit. |
+| **Real-Time Collector** | `LogcatCollector.kt` | Supervised `Dispatchers.IO` coroutine capturing `MozukuLog.d/i/w/e()` and PID-filtered `logcat` lines (mDNS, `PackageManager`, diagnostic probes). |
 | **Rolling File Storage** | `RollingLogStorage.kt` | Writes continuously to `getExternalFilesDir("logs")` with automatic **5 MB rotation** (`mozuku_runtime.log`, `.1.log`–`.3.log`, `mozuku_crash_latest.log`). |
-| **In-App Log Viewer** | `DebugConsoleScreen.kt` | Filterable live terminal, shell command runner, Binder/mDNS probes, **Download / Share Log** (`FileProvider` `ACTION_SEND` + SAF `.txt`), and **Clear Logs**. |
+| **In-App Log Viewer** | `DebugConsoleScreen.kt` | Filterable live terminal, built-in diagnostic query runner (`env`, `network`, `devmode`, `mdns`, `apps`), **Download / Share Log** (`FileProvider` `ACTION_SEND` + SAF `.txt`), and **Clear Logs**. |
 
 ---
 
@@ -166,15 +167,15 @@ Initialized inside `MozukuApplication.onCreate()` before any UI or service start
 
 This repository includes [`.github/workflows/android-release.yml`](.github/workflows/android-release.yml):
 
-- **Every Push / PR**: Runs `:app:testDebugUnitTest`, builds `:app:assembleDebug`, and uploads `mozuku-apks` as a workflow artifact.
-- **Tag Push (`v*`) or Manual Dispatch**: Automatically creates/updates a **GitHub Release** with the compiled `.apk` files attached using `gh release`.
-- **Optional Signed Release APKs**: Add `KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` under **Settings → Secrets and variables → Actions** to also compile and attach `:app:assembleRelease`.
+- **Every Push to `main`/`master`, Tag (`v*`), or Manual Dispatch**: Runs `:app:testDebugUnitTest`, builds a signed non-debuggable **Release APK** (`:app:assembleRelease`), uploads `mozuku-release-apk` as a workflow artifact, and automatically publishes/updates a **GitHub Release** (`Mozuku-v1.0.<run>-release.apk` or your custom tag) using `gh release`.
+- **Pull Requests**: Runs tests and uploads the build artifact without publishing a public GitHub Release.
+- **Persistent Signing Key (Recommended for Play Protect)**: Configure `KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` under **Settings → Secrets and variables → Actions** so every release shares one consistent certificate.
 
 ### Build Locally
 
 ```bash
 ./gradlew :app:testDebugUnitTest
-./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease
 ```
 
 ---
@@ -205,17 +206,17 @@ This repository includes [`.github/workflows/android-release.yml`](.github/workf
 
 ```text
 Mozuku/
-├── .github/workflows/android-release.yml   # Automated CI tests, APK build & GitHub Releases
+├── .github/workflows/android-release.yml   # Automated CI tests, signed Release APK & GitHub Releases
 ├── docs/mozuku-banner.svg                  # Orion-inspired README hero graphic
 ├── app/src/main/java/com/example/
 │   ├── MozukuApplication.kt                # Initializes MozukuLogger on app boot
-│   ├── MainActivity.kt                     # Adaptive NavigationBar / NavigationRail + Theme Studio
-│   ├── data/MozukuPreferencesRepository.kt # DataStore for setup, authorized apps & theme config
+│   ├── MainActivity.kt                     # Pre-access onboarding gate + adaptive NavBar/NavRail + Options Studio
+│   ├── data/MozukuPreferencesRepository.kt # DataStore for profile, setup gate, authorized apps & options
 │   ├── debug/                              # CrashHandler, LogcatCollector, RollingLogStorage, MozukuLog
-│   ├── service/                            # AdbMdnsDiscovery, WirelessPairingService, DeviceDiagnostics
+│   ├── service/                            # AdbMdnsDiscovery, MozukuServiceBridge, DeviceDiagnostics
 │   └── ui/
-│       ├── components/                     # ExpressiveComponents, ThemeStudioSheet
-│       ├── screens/                        # SetupWizard, HomeDashboard, AuthorizedApps, DebugConsole, AboutRepo
+│       ├── components/                     # ExpressiveComponents, OrionBackdropCanvas, ThemeStudioSheet
+│       ├── screens/                        # OnboardingGate, SetupWizard, HomeDashboard, AuthorizedApps, DebugConsole, AboutRepo
 │       └── theme/                          # Theme.kt, ThemePalettes.kt (14 palettes), Color.kt, Type.kt
 ├── LICENSE                                 # Apache License 2.0
 └── README.md

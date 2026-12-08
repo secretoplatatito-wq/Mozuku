@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RocketLaunch
+import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Terminal
@@ -80,6 +81,14 @@ fun HomeDashboardScreen(
 
     val carouselItems = listOf(
         CarouselHighlightItem(
+            badge = "OWNER DEV LAB & SFX",
+            title = "Self-Tests, App Info & uisfx",
+            description = "Run 8 live system diagnostics, test PCM audio synthesis, launch components, and tune UIX motion.",
+            icon = Icons.Rounded.Science,
+            accentColor = MaterialTheme.colorScheme.secondary,
+            onClick = { viewModel.selectTab(MozukuTab.DEV_LAB) },
+        ),
+        CarouselHighlightItem(
             badge = "ANDROID 17 + MAGICOS 11",
             title = "Hardened Wireless Debugging",
             description = "Uses API 34–37 ServiceInfoCallback mDNS discovery and safe PendingIntent flags without crashing.",
@@ -88,17 +97,17 @@ fun HomeDashboardScreen(
             onClick = { viewModel.restartGuidedSetup() },
         ),
         CarouselHighlightItem(
-            badge = "THEME STUDIO",
+            badge = "OPTIONS & THEMES",
             title = "14 Palettes & 4 Surface Modes",
             description = "Customize Light, Dusk, Dark, or true OLED surfaces, wallpaper colors, or craft your own palette.",
             icon = Icons.Rounded.ColorLens,
             accentColor = MaterialTheme.colorScheme.tertiary,
-            onClick = { viewModel.setThemeStudioVisible(true) },
+            onClick = { viewModel.setOptionsStudioVisible(true) },
         ),
         CarouselHighlightItem(
             badge = "CRASH-PROOF DEBUGGER",
             title = "Rolling 5 MB Logcat & Export",
-            description = "Captures fatal crashes, Binder errors, and PID logcat on disk with one-tap .log / .txt sharing.",
+            description = "Captures fatal crashes, mDNS events, and PID logcat on disk with one-tap .log / .txt sharing.",
             icon = Icons.Rounded.BugReport,
             accentColor = MaterialTheme.colorScheme.secondary,
             onClick = { viewModel.selectTab(MozukuTab.DEBUG) },
@@ -122,8 +131,8 @@ fun HomeDashboardScreen(
                 .widthIn(max = 680.dp)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = 20.dp, vertical = if (uiState.compactLayout) 10.dp else 16.dp),
+            verticalArrangement = Arrangement.spacedBy(if (uiState.compactLayout) 10.dp else 16.dp),
         ) {
             AnimatedVisibility(visible = hasPreviousCrash) {
                 ExpressiveSpringCard(
@@ -158,7 +167,7 @@ fun HomeDashboardScreen(
                 }
             }
 
-            // Orion-Inspired Hero Status Banner with Rotating Scalloped Badge & Theme Studio Button
+            // Orion-Inspired Hero Status Banner with Rotating Scalloped Badge & Options Studio Button
             ExpressiveGradientBanner {
                 Column(
                     modifier = Modifier
@@ -197,7 +206,11 @@ fun HomeDashboardScreen(
                                     active = service.status != MozukuCoreStatus.STANDBY,
                                 )
                                 Text(
-                                    text = service.statusLabel.uppercase(),
+                                    text = if (uiState.username.isNotBlank()) {
+                                        "@${uiState.username} • ${service.statusLabel.uppercase()}"
+                                    } else {
+                                        service.statusLabel.uppercase()
+                                    },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
@@ -215,12 +228,12 @@ fun HomeDashboardScreen(
                         }
 
                         FilledTonalIconButton(
-                            onClick = { viewModel.setThemeStudioVisible(true) },
+                            onClick = { viewModel.setOptionsStudioVisible(true) },
                             modifier = Modifier.testTag("open_theme_studio_button"),
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.ColorLens,
-                                contentDescription = "Open Theme Studio",
+                                contentDescription = "Open Options & Theme Studio",
                             )
                         }
                     }
@@ -247,6 +260,14 @@ fun HomeDashboardScreen(
                             valueBackground = MaterialTheme.colorScheme.tertiary,
                             valueContentColor = MaterialTheme.colorScheme.onTertiary,
                         )
+                        if (uiState.birthdayMillis > 0L) {
+                            DualToneBadge(
+                                label = "BDAY",
+                                value = formatBirthday(uiState.birthdayMillis),
+                                valueBackground = MaterialTheme.colorScheme.primaryContainer,
+                                valueContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        }
                     }
                 }
             }
@@ -335,7 +356,7 @@ fun HomeDashboardScreen(
                         }
 
                         OutlinedButton(
-                            onClick = { viewModel.runBinderAndEnvProbe() },
+                            onClick = { viewModel.runSystemProbe() },
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp)
@@ -344,7 +365,7 @@ fun HomeDashboardScreen(
                         ) {
                             Icon(Icons.Rounded.Memory, contentDescription = null)
                             Spacer(Modifier.width(6.dp))
-                            Text("Binder Probe")
+                            Text("System Probe")
                         }
                     }
 

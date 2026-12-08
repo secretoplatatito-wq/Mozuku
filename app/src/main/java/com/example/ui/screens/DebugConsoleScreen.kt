@@ -81,7 +81,7 @@ fun DebugConsoleScreen(
     val context = LocalContext.current
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
-    var commandText by remember { mutableStateOf("getprop ro.build.version.sdk") }
+    var commandText by remember { mutableStateOf("env") }
     val showScrollToTop by remember {
         derivedStateOf { listState.firstVisibleItemIndex > 3 }
     }
@@ -283,13 +283,13 @@ fun DebugConsoleScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         FilledTonalButton(
-                            onClick = { viewModel.runBinderAndEnvProbe() },
+                            onClick = { viewModel.runSystemProbe() },
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.testTag("probe_binder_chip"),
                         ) {
                             Icon(Icons.Rounded.Memory, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Binder Probe")
+                            Text("System Probe")
                         }
                         FilledTonalButton(
                             onClick = { viewModel.startWirelessPairingWatcher() },
@@ -299,18 +299,16 @@ fun DebugConsoleScreen(
                             Text("mDNS Probe")
                         }
                         FilledTonalButton(
-                            onClick = { viewModel.runDiagnosticCommand("id && uname -a") },
+                            onClick = { viewModel.runDiagnosticCommand("env") },
                             shape = RoundedCornerShape(12.dp),
                         ) {
-                            Text("id & uname")
+                            Text("env")
                         }
                         FilledTonalButton(
-                            onClick = {
-                                viewModel.runDiagnosticCommand("getprop ro.build.version.magic")
-                            },
+                            onClick = { viewModel.runDiagnosticCommand("network") },
                             shape = RoundedCornerShape(12.dp),
                         ) {
-                            Text("MagicOS Prop")
+                            Text("network")
                         }
                         OutlinedButton(
                             onClick = { viewModel.triggerNonFatalTestException() },
