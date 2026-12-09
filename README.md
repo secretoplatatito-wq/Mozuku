@@ -106,10 +106,10 @@
 | :--- | :--- | :--- |
 | **Latest Release APK** | [**`v1.0.9` (23.2 MB)**](https://github.com/secretoplatatito-wq/Mozuku/releases/download/v1.0.9/Mozuku-v1.0.9-release.apk) | Auto-built signed Release APK (`:app:assembleRelease`) |
 | **Commit Streak** | **2 day(s)** *(Best: 2d · 2 active days)* | Git history & GitHub Action scheduler |
-| **Codebase Scale** | **40 Kotlin files** · **12,656 LoC** · **2 test suites** | `app/src/main/java` & `app/src/test` |
-| **Repository Traction** | **1 stars** · **0 forks** · **14 commits** | [`secretoplatatito-wq/Mozuku`](https://github.com/secretoplatatito-wq/Mozuku) |
+| **Codebase Scale** | **40 Kotlin files** · **12,681 LoC** · **2 test suites** | `app/src/main/java` & `app/src/test` |
+| **Repository Traction** | **1 stars** · **0 forks** · **16 commits** | [`secretoplatatito-wq/Mozuku`](https://github.com/secretoplatatito-wq/Mozuku) |
 | **Target Environment** | **Android 17 (API 36.1+)** · **Honor MagicOS 11** | `compileSdk` 36.1 · `minSdk` 24 |
-| **Last Dynamic Sync** | `2026-12-09 13:46 UTC` | Automated via `sync-socials.yml` |
+| **Last Dynamic Sync** | `2026-12-09 16:21 UTC` | Automated via `sync-socials.yml` |
 <!-- END_SECTION:mozuku-pulse -->
 
 ### Recent APK Releases (Auto-Synced)
@@ -257,11 +257,11 @@ All links below are synced automatically by `.github/workflows/sync-socials.yml`
 <!-- START_SECTION:recent-commits -->
 | Commit | Author | Date | Summary |
 | :--- | :--- | :--- | :--- |
+| [`87abb61`](https://github.com/secretoplatatito-wq/Mozuku/commit/87abb61) | `secretoplatatito-wq` | `2026-12-10` | chore: enhance CI workflows and fix Android 17 thread compatibility |
+| [`5246653`](https://github.com/secretoplatatito-wq/Mozuku/commit/5246653) | `github-actions[bot]` | `2026-12-09` | chore: update dynamic README, SVG stats & latest APK release links |
 | [`dad0e88`](https://github.com/secretoplatatito-wq/Mozuku/commit/dad0e88) | `github-actions[bot]` | `2026-12-09` | chore: update dynamic README, SVG stats & latest APK release links |
 | [`983a3c3`](https://github.com/secretoplatatito-wq/Mozuku/commit/983a3c3) | `secretoplatatito-wq` | `2026-12-09` | ci: enhance release workflow and dynamic README sync automation |
 | [`6c4fc73`](https://github.com/secretoplatatito-wq/Mozuku/commit/6c4fc73) | `github-actions[bot]` | `2026-12-09` | chore: update dynamic README, SVG stats & creator socials |
-| [`368527c`](https://github.com/secretoplatatito-wq/Mozuku/commit/368527c) | `secretoplatatito-wq` | `2026-12-09` | feat(docs): update banner assets, socials data, and CI workflows |
-| [`8d71e9c`](https://github.com/secretoplatatito-wq/Mozuku/commit/8d71e9c) | `github-actions[bot]` | `2026-12-09` | chore: auto-sync creator social handles & profile avatars |
 <!-- END_SECTION:recent-commits -->
 
 ---
