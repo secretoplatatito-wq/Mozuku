@@ -1,4 +1,4 @@
-name: Sync Creator Social Profiles (TikTok, YouTube & GitHub)
+name: Sync Socials & Dynamic README
 
 on:
   schedule:
@@ -6,131 +6,47 @@ on:
   workflow_dispatch:
   push:
     branches: [ main, master ]
-    paths:
-      - ".github/workflows/sync-socials.yml"
+    paths-ignore:
+      - "docs/data/socials.json"
+      - "docs/assets/mozuku-*.svg"
+      - "docs/mozuku-banner.svg"
 
 permissions:
   contents: write
 
+concurrency:
+  group: sync-dynamic-readme-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  sync-profiles:
+  sync-and-generate:
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout full git history
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Resolve live TikTok, YouTube & GitHub profiles
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync social handles, compute stats, build SVGs & update README
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python3 - <<'PY'
-          import datetime
-          import json
-          import os
-          import re
-          import urllib.request
-          import urllib.parse
+        run: python3 .github/scripts/update_dynamic_readme.py
 
-          DATA_PATH = "docs/data/socials.json"
-          with open(DATA_PATH, "r", encoding="utf-8") as f:
-              data = json.load(f)
-
-          UA = (
-              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-              "AppleWebKit/537.36 (KHTML, like Gecko) "
-              "Chrome/132.0.0.0 Safari/537.36"
-          )
-
-          def fetch_text(url, timeout=12):
-              req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"})
-              with urllib.request.urlopen(req, timeout=timeout) as resp:
-                  return resp.geturl(), resp.read().decode("utf-8", errors="replace")
-
-          def sync_tiktok(entry, current_url):
-              handle = entry.get("handle", "")
-              # 1. Try canonical page fetch (catches redirects if @username changed!)
-              try:
-                  final_url, html = fetch_text(current_url)
-                  m_handle = re.search(r"/@([A-Za-z0-9._-]+)", final_url)
-                  if not m_handle:
-                      m_canon = re.search(r'<link[^>]+rel=["\']canonical["\'][^>]+href=["\'][^"\']*/@([A-Za-z0-9._-]+)', html)
-                      m_handle = m_canon
-                  if m_handle:
-                      handle = "@" + m_handle.group(1)
-                      entry["handle"] = handle
-                      entry["url"] = f"https://www.tiktok.com/{handle}"
-
-                  m_nick = re.search(r'"nickname"\s*:\s*"([^"]+)"', html)
-                  if m_nick:
-                      entry["displayName"] = json.loads(f'"{m_nick.group(1)}"')
-
-                  m_avatar = (
-                      re.search(r'"avatarLarger"\s*:\s*"([^"]+)"', html)
-                      or re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', html)
-                  )
-                  if m_avatar:
-                      avatar = m_avatar.group(1).replace("\\u002F", "/").replace("\\u0026", "&").replace("&amp;", "&")
-                      if avatar.startswith("http"):
-                          entry["avatarUrl"] = avatar
-              except Exception as e:
-                  print(f"TikTok HTML sync note for {handle}: {e}")
-
-              # 2. Try TikTok public oEmbed as secondary signal
-              try:
-                  clean_url = f"https://www.tiktok.com/{entry['handle']}"
-                  oembed_url = "https://www.tiktok.com/oembed?url=" + urllib.parse.quote(clean_url, safe="")
-                  _, body = fetch_text(oembed_url)
-                  parsed = json.loads(body)
-                  if parsed.get("author_name"):
-                      entry["displayName"] = parsed["author_name"]
-                  if parsed.get("author_unique_id"):
-                      uid = parsed["author_unique_id"]
-                      entry["handle"] = f"@{uid}"
-                      entry["url"] = f"https://www.tiktok.com/@{uid}"
-              except Exception as e:
-                  print(f"TikTok oEmbed sync note for {handle}: {e}")
-
-              entry["lastVerified"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-          sync_tiktok(data["tiktokMain"], data["tiktokMain"].get("url", "https://www.tiktok.com/@yuani.nani"))
-          sync_tiktok(data["tiktokAlt"], data["tiktokAlt"].get("url", "https://www.tiktok.com/@retroplasm1"))
-
-          # GitHub developer avatar sync
-          try:
-              _, gh_user_json = fetch_text("https://api.github.com/users/secretoplatatito-wq")
-              gh_user = json.loads(gh_user_json)
-              if gh_user.get("avatar_url"):
-                  data["developer"]["avatarUrl"] = gh_user["avatar_url"]
-          except Exception as e:
-              print(f"GitHub sync note: {e}")
-
-          # YouTube public channel avatar sync
-          try:
-              _, yt_html = fetch_text("https://www.youtube.com/@yuangames77epic")
-              m_yt_img = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', yt_html)
-              if m_yt_img:
-                  data["youtubeMain"]["avatarUrl"] = m_yt_img.group(1)
-              m_yt_title = re.search(r'<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)', yt_html)
-              if m_yt_title:
-                  data["youtubeMain"]["displayName"] = m_yt_title.group(1)
-          except Exception as e:
-              print(f"YouTube sync note: {e}")
-
-          data["updatedAt"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-          with open(DATA_PATH, "w", encoding="utf-8") as f:
-              json.dump(data, f, indent=2, ensure_ascii=False)
-              f.write("\n")
-          print("Updated docs/data/socials.json successfully")
-          PY
-
-      - name: Commit updated social profile metadata if changed
+      - name: Commit & push updated socials, SVGs, and dynamic README
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet docs/data/socials.json; then
-            git add docs/data/socials.json
-            git commit -m "chore: auto-sync creator social handles & profile avatars"
-            git push
+          git add docs/data/socials.json docs/mozuku-banner.svg docs/assets/mozuku-*.svg README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update dynamic README, SVG stats & creator socials"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+            git push origin "HEAD:${GITHUB_REF_NAME}"
           else
-            echo "No changes to docs/data/socials.json"
+            echo "Dynamic README, SVGs, and social profiles are already up to date."
           fi

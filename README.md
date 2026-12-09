@@ -1,15 +1,24 @@
+<div id="top"></div>
+
 <div align="center">
 
-<a href="https://github.com/secretoplatatito-wq/Mozuku">
-  <img src="docs/mozuku-banner.svg" alt="Mozuku — Android 17 & MagicOS 11 Fork" width="100%" />
+<a href="https://secretoplatatito-wq.github.io/Mozuku/">
+  <img src="docs/mozuku-banner.svg" alt="Mozuku — Android 17 & Honor MagicOS 11 Shizuku Fork" width="100%" />
 </a>
 
 <br /><br />
 
-<img src="app/src/main/res/drawable/mozuku_logo.png" width="84" height="84" alt="Mozuku App Icon" />
+<img src="app/src/main/res/drawable/mozuku_logo.png" width="90" height="90" alt="Mozuku Emblem" />
+
+<br /><br />
+
+<a href="https://secretoplatatito-wq.github.io/Mozuku/">
+  <img src="docs/assets/mozuku-typing.svg" alt="Mozuku Animated Feature Headline" width="760" />
+</a>
 
 <br />
 
+<!-- CI, Quality & Community Status Badges -->
 <p>
   <a href="https://github.com/secretoplatatito-wq/Mozuku/actions/workflows/android-release.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/secretoplatatito-wq/Mozuku/android-release.yml?branch=main&style=flat-square&logo=github&label=Build&color=2ea44f" alt="Build Status" />
@@ -17,159 +26,239 @@
   <a href="https://github.com/secretoplatatito-wq/Mozuku/actions/workflows/android-release.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/secretoplatatito-wq/Mozuku/android-release.yml?branch=main&style=flat-square&logo=github&label=Unit%20tests&color=2ea44f" alt="Unit Tests" />
   </a>
+  <a href="https://github.com/secretoplatatito-wq/Mozuku/actions/workflows/pages.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/secretoplatatito-wq/Mozuku/pages.yml?branch=main&style=flat-square&logo=githubpages&label=Website&color=0ea5e9" alt="Website Deploy Status" />
+  </a>
+  <a href="https://github.com/secretoplatatito-wq/Mozuku/actions/workflows/sync-socials.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/secretoplatatito-wq/Mozuku/sync-socials.yml?branch=main&style=flat-square&logo=githubactions&label=Dynamic%20README&color=8b5cf6" alt="Dynamic README Sync" />
+  </a>
+  <a href="https://github.com/secretoplatatito-wq/Mozuku/releases/latest">
+    <img src="https://img.shields.io/github/v/release/secretoplatatito-wq/Mozuku?include_prereleases&style=flat-square&logo=android&label=Latest%20APK&color=6366f1" alt="Latest APK Release" />
+  </a>
+  <a href="https://github.com/secretoplatatito-wq/Mozuku/releases">
+    <img src="https://img.shields.io/github/downloads/secretoplatatito-wq/Mozuku/total?style=flat-square&label=Downloads&color=65a30d" alt="Total APK Downloads" />
+  </a>
   <a href="https://github.com/secretoplatatito-wq/Mozuku/stargazers">
-    <img src="https://img.shields.io/github/stars/secretoplatatito-wq/Mozuku?style=flat-square&logo=github&color=6366f1" alt="GitHub Stars" />
+    <img src="https://img.shields.io/github/stars/secretoplatatito-wq/Mozuku?style=flat-square&logo=github&color=eab308" alt="GitHub Stars" />
   </a>
   <a href="https://github.com/secretoplatatito-wq/Mozuku/network/members">
-    <img src="https://img.shields.io/github/forks/secretoplatatito-wq/Mozuku?style=flat-square&logo=github&color=65a30d" alt="GitHub Forks" />
+    <img src="https://img.shields.io/github/forks/secretoplatatito-wq/Mozuku?style=flat-square&color=14b8a6" alt="GitHub Forks" />
   </a>
   <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-Apache--2.0-7c3aed?style=flat-square" alt="License Apache 2.0" />
+    <img src="https://img.shields.io/badge/License-Apache--2.0-7c3aed?style=flat-square" alt="Apache 2.0 License" />
   </a>
 </p>
 
-<h3>
-  A cleaner, guided Shizuku fork built around Android 17 compatibility,<br />
-  Honor MagicOS 11 hardening, and diagnostics you can actually follow.<br />
-  <strong>Now fully Material 3 Expressive.</strong>
-</h3>
-
+<!-- Primary Action Buttons -->
 <p>
-  <img src="https://img.shields.io/badge/Native%20Kotlin-4F46E5?style=for-the-badge&logo=kotlin&logoColor=white" alt="Native Kotlin" />
-  <img src="https://img.shields.io/badge/Jetpack%20Compose-334155?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="Jetpack Compose" />
-  <img src="https://img.shields.io/badge/Material%203%20Expressive-4D7C0F?style=for-the-badge&logo=materialdesign&logoColor=white" alt="Material 3 Expressive" />
-  <img src="https://img.shields.io/badge/Zero%20Trackers-881337?style=for-the-badge" alt="Zero Trackers" />
-  <img src="https://img.shields.io/badge/Open%20Source-0369A1?style=for-the-badge" alt="Open Source" />
-</p>
-
-<br />
-
-<p>
-  <a href="https://github.com/secretoplatatito-wq/Mozuku/releases">
-    <img src="https://img.shields.io/github/v/release/secretoplatatito-wq/Mozuku?include_prereleases&style=for-the-badge&logo=github&label=VERSION&color=6366f1" alt="Latest Release" />
+  <a href="https://github.com/secretoplatatito-wq/Mozuku/releases/latest">
+    <img src="https://img.shields.io/badge/DOWNLOAD%20LATEST%20APK-6366F1?style=for-the-badge&logo=android&logoColor=white" alt="Download Latest APK" />
   </a>
-  <a href="https://github.com/secretoplatatito-wq/Mozuku/releases">
-    <img src="https://img.shields.io/github/downloads/secretoplatatito-wq/Mozuku/total?style=for-the-badge&label=DOWNLOADS&color=65a30d" alt="Total Downloads" />
+  <a href="https://secretoplatatito-wq.github.io/Mozuku/">
+    <img src="https://img.shields.io/badge/CREATOR%20WEBSITE-A855F7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open Creator Website" />
   </a>
-  <br />
-  <img src="https://img.shields.io/badge/TARGET-ANDROID%2017%20%26%20MAGICOS%2011-db2777?style=for-the-badge&logo=android&logoColor=white" alt="Target Android 17 and MagicOS 11" />
-</p>
-
-<h4>Core Architecture &amp; Inspiration</h4>
-
-<p>
-  <a href="https://github.com/RikkaApps/Shizuku">
-    <img src="https://img.shields.io/badge/SHIZUKU%20CORE-18181B?style=for-the-badge&logo=github&logoColor=white" alt="RikkaApps Shizuku" />
+  <a href="https://secretoplatatito-wq.github.io/Mozuku/privacy.html">
+    <img src="https://img.shields.io/badge/PRIVACY%20%26%20PLAY%20POLICY-0EA5E9?style=for-the-badge&logo=shield&logoColor=white" alt="Privacy Policy" />
   </a>
-  <a href="https://github.com/RookieEnough/Orion-Store">
-    <img src="https://img.shields.io/badge/ORION%20M3%20UI-EA580C?style=for-the-badge&logo=android&logoColor=white" alt="RookieEnough Orion Store" />
-  </a>
-  <a href="https://github.com/secretoplatatito-wq/Mozuku/actions">
-    <img src="https://img.shields.io/badge/GITHUB%20RELEASES%20APK-0284C7?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Releases APK" />
+  <a href="https://github.com/secretoplatatito-wq/Mozuku/issues/new">
+    <img src="https://img.shields.io/badge/REPORT%20ISSUE-EC4899?style=for-the-badge&logo=github&logoColor=white" alt="Report Issue" />
   </a>
 </p>
 
+<!-- Core Stack Icon Dock -->
 <p>
-  <strong>Made with ❤️ by <code>secrettoplatatito-wq</code> / <code>Yuangames77</code></strong>
+  <img title="Kotlin" alt="Kotlin" width="32" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kotlin/kotlin-original.svg" />&nbsp;&nbsp;
+  <img title="Jetpack Compose" alt="Jetpack Compose" width="32" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/jetpackcompose/jetpackcompose-original.svg" />&nbsp;&nbsp;
+  <img title="Android" alt="Android" width="32" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/android/android-original.svg" />&nbsp;&nbsp;
+  <img title="Material Design" alt="Material 3" width="32" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/materialui/materialui-original.svg" />&nbsp;&nbsp;
+  <img title="Gradle" alt="Gradle" width="32" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/gradle/gradle-original.svg" />&nbsp;&nbsp;
+  <img title="Python Automation" alt="Python" width="32" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" />&nbsp;&nbsp;
+  <img title="GitHub Actions" alt="GitHub Actions" width="32" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/githubactions/githubactions-original.svg" />
+</p>
+
+<p>
+  <sub><strong>Built with love by <a href="https://github.com/secretoplatatito-wq">Yuan (secrettoplatatito-wq / Yuangames77)</a></strong> · Open-Source · Zero Ads · Zero Trackers</sub>
 </p>
 
 </div>
 
 ---
 
-<details>
-<summary><strong>🔍 Mozuku does not have any trackers — verify everything it runs!</strong></summary>
+## Quick Jump Navigation
 
-- **Zero Analytics / Zero Ads / Zero Telemetry**: Mozuku sends zero data to external servers (`allowBackup="false"`, `usesCleartextTraffic="false"`).
-- **Zero Broad Storage Permissions**: Rolling debug logs are written exclusively to your app-scoped `getExternalFilesDir("logs")` folder and shared only when you explicitly tap **Download / Share Log**.
-- **No Shell Subprocesses or Hidden Reflection**: Built with pure public Android SDK APIs (`NsdManager`, `PackageManager`, `Settings.Global`, `NotificationManagerCompat`) — zero `sh -c` calls and zero private API reflection so OEM scanners stay clean.
-- **Signed Release APK Builds**: GitHub Releases distribute non-debuggable `:app:assembleRelease` APKs rather than debug builds.
-
-</details>
+| Section | Jump To | What's Inside |
+| :--- | :--- | :--- |
+| **1. Live Pulse & Streak** | [Telemetry & Living Bonsai](#-live-repository-pulse--living-bonsai) | Auto-updated APK release link, commit streak waves & procedural Bonsai tree |
+| **2. Interactive Guide** | [Why Mozuku & Verification](#-why-mozuku-exists) | Zero-tracker security checklist & Android 17 / MagicOS 11 architecture map |
+| **3. Feature Suites** | [Interactive Feature Explorer](#-interactive-feature-explorer) | Guided 3-step setup, Service Doctor, 15s Watchdog, QS Tile, Theme Studio & SFX |
+| **4. Developer & Log Lab** | [Diagnostics & Logcat Engine](#-crash-proof-background-debug--log-system) | Rolling 5 MB logs, crash dump capture, live command runner & source inspector |
+| **5. Creator Hub** | [Yuan's Socials & Live Website](#-creator-hub--auto-synced-socials) | Auto-synced TikToks (`@yuani.nani`, `@retroplasm1`), YouTube & official emails |
+| **6. Build & Troubleshoot** | [CI/CD & Local Builds](#-cicd-pipelines--troubleshooting) | Signed APK releases, GitHub Pages deploy & Honor/CI troubleshooting |
 
 ---
 
-## Table of Contents
+## Live Repository Pulse & Living Bonsai
 
-- [Why Mozuku Exists](#-why-mozuku-exists)
-- [Animated Intro, Profile & Pre-Access Setup Gate](#-animated-intro-profile--pre-access-setup-gate)
-- [Material 3 Expressive & Options Studio](#-material-3-expressive--options-studio)
-- [Crash-Proof Background Debug & Log System](#-crash-proof-background-debug--log-system)
-- [CI/CD & Automated GitHub APK Releases](#-cicd--automated-github-apk-releases)
-- [If the App or CI Build Is Failing (Troubleshooting)](#-if-the-app-or-ci-build-is-failing-troubleshooting)
-- [Project Structure](#-project-structure)
-- [Credits & License](#-credits--license)
+<!-- START_SECTION:mozuku-pulse -->
+| Live Telemetry Metric | Current Value | Source |
+| :--- | :--- | :--- |
+| **Latest Release APK** | [**`v1.0.7` (23.2 MB)**](https://github.com/secretoplatatito-wq/Mozuku/releases/download/v1.0.7/Mozuku-v1.0.7-release.apk) | Auto-built signed Release APK (`:app:assembleRelease`) |
+| **Commit Streak** | **2 day(s)** *(Best: 2d · 2 active days)* | Git history & GitHub Action scheduler |
+| **Codebase Scale** | **39 Kotlin files** · **12,029 LoC** · **2 test suites** | `app/src/main/java` & `app/src/test` |
+| **Repository Traction** | **0 stars** · **0 forks** · **10 commits** | [`secretoplatatito-wq/Mozuku`](https://github.com/secretoplatatito-wq/Mozuku) |
+| **Target Environment** | **Android 17 (API 36.1+)** · **Honor MagicOS 11** | `compileSdk` 36.1 · `minSdk` 24 |
+| **Last Dynamic Sync** | `2026-12-09 10:34 UTC` | Automated via `sync-socials.yml` |
+<!-- END_SECTION:mozuku-pulse -->
+
+<div align="center">
+
+<a href="https://github.com/secretoplatatito-wq/Mozuku/commits">
+  <img src="docs/assets/mozuku-streak-card.svg" alt="Mozuku Build Streak and Repository Pulse Card" width="92%" />
+</a>
+
+<br /><br />
+
+<a href="https://github.com/secretoplatatito-wq/Mozuku/pulse">
+  <img src="docs/assets/mozuku-bonsai.svg" alt="Mozuku Procedural Living Repository Bonsai" width="92%" />
+</a>
+
+<br />
+<sub><em>Every commit and Kotlin branch grows Mozuku's procedural bonsai automatically via GitHub Actions.</em></sub>
+
+</div>
 
 ---
 
 ## Why Mozuku Exists
 
-Upstream **Shizuku** is powerful, but first-time setup on modern OEM skins like **Honor MagicOS 11** and **Android 17** breaks easily when notification permissions are silently blocked, Developer Options toggles are buried, or `NsdManager` pairing services stall without feedback.
+Upstream **Shizuku** is iconic, yet modern OEM skins like **Honor MagicOS 11** and **Android 17** introduce subtle friction: blocked notification channels, buried Developer Options toggles, stalled `NsdManager` mDNS pairing hooks, strict `ParceledListSlice` parceling changes inside `IPackageManager`, and silent background process kills.
 
-**Mozuku** solves this with:
-1. **An Animated Intro, Username & Birthday profile gate, and pre-access 3-step setup** that unlocks the main dashboard only after prerequisites pass.
-2. **Android 17 & MagicOS 11 hardening** (`ServiceInfoCallback` mDNS resolution on API 34+, strict `FLAG_MUTABLE` scoping on `RemoteInput` only, pure public SDK inspections, and zero background service/debug flags).
-3. **A native Jetpack Compose Material 3 Expressive UI** inspired by [Orion Store](https://github.com/RookieEnough/Orion-Store) with animated backdrops, spring physics, and shape morphing.
-4. **A standalone, crash-proof Debug & Real-Time Logcat System** so every exception, mDNS discovery event, or diagnostic check can be exported in one tap.
+**Mozuku** wraps the classic **UID-2000** workflow in a **Material 3 Expressive** interface with:
+1. **Android 17 & MagicOS 11 Hardening**: Multi-strategy `IPackageManager` binder compatibility, `NsdManager.ServiceInfoCallback` mDNS discovery on API 34+, strict `PendingIntent.FLAG_MUTABLE` scoping on `RemoteInput`, and zero shell subprocesses during UI startup so Play Protect and OEM scanners stay clean.
+2. **8-Probe Service Doctor + 15s Auto-Recovery Watchdog + Quick Settings Tile**: Instantly spots missing Developer Mode, Wireless ADB disconnects, battery optimization kills, or stale binder tokens and recovers automatically.
+3. **Per-App Granular API Scopes**: Approve each authorized app individually across **`pm`**, **`am`**, **`appops`**, **`settings`**, and **`shell`**.
+4. **Full Options & Expressive Motion Studio**: Spring physics, morphing geometry, 14 curated palettes, 4 surface themes (including pure `#000000` OLED), custom hue sliders, and synthesized `AudioTrack` (`USAGE_MEDIA`) sound effects.
+5. **Public Developer Showcase Website**: No password gate or hidden menus — live showcase at **[secretoplatatito-wq.github.io/Mozuku](https://secretoplatatito-wq.github.io/Mozuku/)**.
+
+<div align="center">
+  <img src="docs/assets/mozuku-architecture-tree.svg" alt="Mozuku System Architecture Diagram" width="94%" />
+</div>
+
+<details>
+<summary><strong>Zero-Tracker & Play Protect Cleanliness Audit (Click to inspect)</strong></summary>
+
+- **Zero Analytics / Zero Ads / Zero Telemetry**: `allowBackup="false"`, `usesCleartextTraffic="false"`, zero third-party ad or analytics SDKs.
+- **Zero Broad Storage Permissions**: Never requests `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, or `MANAGE_EXTERNAL_STORAGE`. Logs stay strictly inside app-scoped `getExternalFilesDir("logs")` and are exported only when you tap **Share / Save Log**.
+- **Public Android SDK First**: Pairing and diagnostics run on official `NsdManager`, `PackageManager`, `Settings.Global`, and `NotificationManagerCompat` APIs.
+- **Signed Release APKs Only**: GitHub Releases distribute non-debuggable `:app:assembleRelease` APKs with `dependenciesInfo.includeInApk = false`.
+
+</details>
 
 ---
 
-## Animated Intro, Profile & Pre-Access Setup Gate
+## Interactive Feature Explorer
 
-```
+<details open>
+<summary><strong>1. Animated Intro, Profile Gate & 3-Step Pre-Access Wizard</strong></summary>
+
+```text
 ┌──────────────────────┐     ┌─────────────────────────┐     ┌────────────────────────────────────────┐
 │  Stage 1: Intro      │     │  Stage 2: Profile       │     │  Stage 3: Pre-Access 3-Step Setup      │
 │                      │     │                         │     │                                        │
-│ • Orion backdrop     │ ──▶ │ • Username input        │ ──▶ │ 1. Notifications ON (locks Next)       │
+│ • Expressive backdrop│ ──▶ │ • Username input        │ ──▶ │ 1. Notifications ON (gates Next)       │
 │ • Rotating emblem    │     │ • Birthday DatePicker   │     │ 2. Open Device Info + Dev Mode check   │
-│ • Expressive motion  │     │ • Persisted in DataStore│     │ 3. Dev Options + mDNS Pairing Redirect │
+│ • Owner Dev Gate opt │     │ • Persisted in DataStore│     │ 3. Dev Options + mDNS Pairing Redirect │
 └──────────────────────┘     └─────────────────────────┘     └────────────────────────────────────────┘
 ```
 
 | Stage / Step | Behavior | Android 17 / MagicOS 11 Safeguard |
 | :--- | :--- | :--- |
-| **Intro & Profile** | Animated hero intro followed by **Username** and **Birthday** (`DatePickerDialog`) saved in `DataStore`. | Bottom navigation remains locked until onboarding completes. |
-| **1. Turn On Notifications** | **Next** stays disabled until both `POST_NOTIFICATIONS` and system notifications are enabled. | Automatically re-checks on `ON_RESUME` if notifications are toggled in Honor Settings. |
-| **2. Open Device Info** | Launches `ACTION_DEVICE_INFO_SETTINGS` with step-by-step Build Number / MagicOS version instructions. | Reads `Settings.Global.DEVELOPMENT_SETTINGS_ENABLED` live when returning to Mozuku. |
-| **3. Developer Mode & Redirect** | Starts in-process `NsdManager` mDNS discovery (`_adb-tls-pairing._tcp.` & `_adb-tls-connect._tcp.`) and posts an inline-reply notification. | Uses `NsdManager.ServiceInfoCallback` on API 34–37 and `PendingIntent.FLAG_MUTABLE` strictly for `RemoteInput`. |
+| **Intro & Owner Gate** | Expressive hero intro + optional encrypted SHA-256 3-try Developer Lab gate on boot | Cleanly isolated inside app auth provider |
+| **Profile Onboarding** | **Username** and **Birthday** (`DatePickerDialog`) saved in `DataStore` | Bottom navigation remains locked until setup completes |
+| **1. Notifications ON** | **Next** stays disabled until both runtime & system notifications pass | Re-evaluates automatically on `ON_RESUME` |
+| **2. Device Info Guide** | Launches `ACTION_DEVICE_INFO_SETTINGS` with Build Number / MagicOS instructions | Reads `Settings.Global.DEVELOPMENT_SETTINGS_ENABLED` live |
+| **3. mDNS Pairing** | Starts `_adb-tls-pairing._tcp.` & `_adb-tls-connect._tcp.` discovery + inline reply notification | Uses `ServiceInfoCallback` on API 34–37 |
 
----
+</details>
 
-## Material 3 Expressive & Options Studio
+<details>
+<summary><strong>2. Android 17 Power Tools: Service Doctor, 15s Watchdog, QS Tile & Per-App Scopes</strong></summary>
 
-Inspired by **Orion Store's** native Compose architecture:
+| Capability | Module | What It Does |
+| :--- | :--- | :--- |
+| **Android 17 Binder Fix** | `MozukuPrivilegedServer.kt` | Multi-strategy `IPackageManager` `ParceledListSlice` / `PackageInfoList` parcel extraction preventing `ClassCastException` on SDK 36–37 |
+| **Per-App API Scopes** | `MozukuPreferencesRepository.kt` & `AuthorizedAppsScreen.kt` | Toggle granular privileges (`pm`, `am`, `appops`, `settings`, `shell`) for every authorized client app |
+| **8-Probe Service Doctor** | `MozukuDoctorAndWatchdog.kt` | Inspects Binder liveness, Wireless Debugging, Developer Options, Notification channel, Battery Optimization bypass, Root availability, mDNS sockets & ADB keys |
+| **15s Watchdog Recovery** | `MozukuWatchdogManager` | Periodically verifies privileged daemon health and triggers automatic recovery when OEM battery managers kill background services |
+| **Quick Settings Tile** | `MozukuTileService.kt` | One-tap Control Center tile showing live Mozuku daemon status and quick launch/reconnect |
+| **Root & USB Fallbacks** | `HomeDashboardScreen.kt` | Direct Root (`su`) launch mode + one-tap copyable `adb shell` start command |
 
-- **Spring Motion & Shape Morphing**: Cards morph corner radii (`28.dp` ↔ `16.dp`) with `Spring.DampingRatioMediumBouncy`, paired with an animated `OrionBackdropCanvas` and rotating scalloped badge.
-- **Animated Scroll-to-Top FAB**: In **Apps** (**My Apps** & **Hidden Apps** pill tabs) and **Debug Console**, an animated FAB springs in after scrolling down to jump smoothly back to the top.
-- **Steadier Fixed-Height Carousel**: The Home highlight strip maintains an exact `164.dp` height so cards below never jump while swiping.
-- **Options Studio**:
-  - **Profile Editor**: Update **Username** and **Birthday**, toggle Expressive Motion, Compact App Cards, and Pairing Auto-Redirect
-  - **4 Surface Themes**: `Light`, `Dusk`, `Dark`, and true `OLED` (`#000000`)
-  - **14 Curated Palettes** (*Mozuku Orchid*, *Orion Indigo*, *Cyber Mint*, *Sakura Pulse*, *Emerald Matrix*, *Solar Flare*, *Oceanic Cyan*, *Crimson Velvet*, *Lavender Haze*, *Tangerine Pop*, *Cobalt Drift*, *Lime Voltage*, *Rosewood Dusk*, *Nordic Glacier*)
-  - **Wallpaper-Adaptive Colors** & **Custom Palette Maker**: Interactive Primary & Accent Hue sliders persisted in `DataStore`
+</details>
+
+<details>
+<summary><strong>3. Material 3 Expressive Studio & Audio-Fixed SFX Engine</strong></summary>
+
+- **14 Curated Color Palettes**: *Mozuku Orchid*, *Orion Indigo*, *Cyber Mint*, *Sakura Pulse*, *Emerald Matrix*, *Solar Flare*, *Oceanic Cyan*, *Crimson Velvet*, *Lavender Haze*, *Tangerine Pop*, *Cobalt Drift*, *Lime Voltage*, *Rosewood Dusk*, *Nordic Glacier*.
+- **4 Surface Themes + Custom Hue Maker**: Switch seamlessly between **Light**, **Dusk**, **Dark**, and true **`#000000` OLED**, or dial in custom Primary/Accent hues + Wallpaper-adaptive Dynamic Color.
+- **Expressive Motion & Scroll FABs**: Morphing corner radii (`28.dp` ↔ `16.dp`) with `Spring.DampingRatioMediumBouncy`, animated `OrionBackdropCanvas`, and bounce-in Scroll-to-Top FABs.
+- **Media-Stream Synthesized SFX (`MozukuSfxEngine.kt`)**: Synthesizes real-time 16-bit PCM tones over `AudioAttributes.USAGE_MEDIA` + `AudioTrack.MODE_STREAM` with tail flush padding so UI feedback remains audible even when the device notification ringer is silenced.
+
+</details>
 
 ---
 
 ## Crash-Proof Background Debug & Log System
 
-Initialized inside `MozukuApplication.onCreate()` before any UI starts:
+Initialized inside `MozukuApplication.onCreate()` before any Activity or UI frame renders:
 
 | Component | File | Responsibility |
 | :--- | :--- | :--- |
-| **Global Crash Catcher** | `CrashHandler.kt` | Hooks `Thread.setDefaultUncaughtExceptionHandler` to flush stack trace, timestamp, device model, Honor/MagicOS fingerprint, Android SDK, and permission states before exit. |
-| **Real-Time Collector** | `LogcatCollector.kt` | Supervised `Dispatchers.IO` coroutine capturing `MozukuLog.d/i/w/e()` and PID-filtered `logcat` lines (mDNS, `PackageManager`, diagnostic probes). |
-| **Rolling File Storage** | `RollingLogStorage.kt` | Writes continuously to `getExternalFilesDir("logs")` with automatic **5 MB rotation** (`mozuku_runtime.log`, `.1.log`–`.3.log`, `mozuku_crash_latest.log`). |
-| **In-App Log Viewer** | `DebugConsoleScreen.kt` | Filterable live terminal, built-in diagnostic query runner (`env`, `network`, `devmode`, `mdns`, `apps`), **Download / Share Log** (`FileProvider` `ACTION_SEND` + SAF `.txt`), and **Clear Logs**. |
+| **Global Crash Catcher** | `CrashHandler.kt` | Captures uncaught exceptions, stack traces, device model, Honor/MagicOS fingerprint, Android SDK & permission flags before process exit |
+| **Real-Time Logcat Collector** | `LogcatCollector.kt` | Supervised `Dispatchers.IO` coroutine capturing `MozukuLog` tags + PID-filtered mDNS, Binder, and `PackageManager` probes |
+| **Rolling File Storage** | `RollingLogStorage.kt` | Writes to app-scoped `getExternalFilesDir("logs")` with automatic **5 MB rotation** (`mozuku_runtime.log`, `.1.log`–`.3.log`, `mozuku_crash_latest.log`) |
+| **Developer Lab & Console** | `DeveloperLabPanels.kt` & `DebugConsoleScreen.kt` | Filterable live terminal, sound waveform tester, diagnostic command runner (`env`, `network`, `devmode`, `mdns`, `apps`), full source browser, and one-tap `.log` / `.txt` export |
 
 ---
 
-## CI/CD & Automated GitHub APK Releases
+## Creator Hub & Auto-Synced Socials
 
-This repository includes [`.github/workflows/android-release.yml`](.github/workflows/android-release.yml):
+All links below are synced automatically by `.github/workflows/sync-socials.yml` (`update_dynamic_readme.py`) and rendered live without any password gate on the **[Mozuku Developer Website](https://secretoplatatito-wq.github.io/Mozuku/)**.
 
-- **Every Push to `main`/`master`, Tag (`v*`), or Manual Dispatch**: Runs `:app:testDebugUnitTest`, builds a signed non-debuggable **Release APK** (`:app:assembleRelease`), uploads `mozuku-release-apk` as a workflow artifact, and automatically publishes/updates a **GitHub Release** (`Mozuku-v1.0.<run>-release.apk` or your custom tag) using `gh release`.
-- **Pull Requests**: Runs tests and uploads the build artifact without publishing a public GitHub Release.
-- **Persistent Signing Key (Recommended for Play Protect)**: Configure `KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` under **Settings → Secrets and variables → Actions** so every release shares one consistent certificate.
+<!-- START_SECTION:creator-socials -->
+| Platform | Account / Handle | Live Role & Sync | Direct Link |
+| :--- | :--- | :--- | :--- |
+| **Developer Website** | **Yuan / Mozuku Hub** | Public M3 Expressive showcase (No password gate) | [secretoplatatito-wq.github.io/Mozuku](https://secretoplatatito-wq.github.io/Mozuku/) |
+| **Main YouTube** | `@yuangames77epic` | yuanziiiiix · Main channel | [Open YouTube](https://youtube.com/@yuangames77epic?si=BUjBJvQngbLcdzy7) |
+| **Main TikTok** | `@yuani.nani` | Yuan (Main) · Auto-synced | [Open Main TikTok](https://www.tiktok.com/@yuani.nani) |
+| **Alt TikTok** | `@retroplasm1` | Retroplasm · Tracks handle & PFP changes | [Open Alt TikTok](https://www.tiktok.com/@retroplasm1) |
+| **GitHub** | `@secretoplatatito-wq` | Owner & Maintainer of Mozuku | [Open GitHub Profile](https://github.com/secretoplatatito-wq) |
+| **Primary Email** | `Yuangamesepic@gmail.com` | Support, Play Console & feedback | [Send Email](mailto:Yuangamesepic@gmail.com) |
+| **Secondary Email** | `Cyberrobotyuanx@gmail.com` | Dev collaborations & bug reports | [Send Email](mailto:Cyberrobotyuanx@gmail.com) |
+<!-- END_SECTION:creator-socials -->
+
+---
+
+## Recent Commits Changelog
+
+<!-- START_SECTION:recent-commits -->
+| Commit | Author | Date | Summary |
+| :--- | :--- | :--- | :--- |
+| [`8d71e9c`](https://github.com/secretoplatatito-wq/Mozuku/commit/8d71e9c) | `github-actions[bot]` | `2026-12-09` | chore: auto-sync creator social handles & profile avatars |
+| [`2b255da`](https://github.com/secretoplatatito-wq/Mozuku/commit/2b255da) | `github-actions[bot]` | `2026-12-08` | chore: auto-sync creator social handles & profile avatars |
+| [`f82ae7f`](https://github.com/secretoplatatito-wq/Mozuku/commit/f82ae7f) | `secretoplatatito-wq` | `2026-12-08` | feat: implement granular app scopes and QS tile |
+| [`b712ff1`](https://github.com/secretoplatatito-wq/Mozuku/commit/b712ff1) | `secretoplatatito-wq` | `2026-12-08` | feat: integrate Shizuku for UID-2000 bridge |
+| [`e8ccb7d`](https://github.com/secretoplatatito-wq/Mozuku/commit/e8ccb7d) | `secretoplatatito-wq` | `2026-12-08` | build: refactor for production hardening |
+<!-- END_SECTION:recent-commits -->
+
+---
+
+## CI/CD Pipelines & Troubleshooting
+
+| Workflow | Trigger | Purpose |
+| :--- | :--- | :--- |
+| **[`android-release.yml`](.github/workflows/android-release.yml)** | Push (`main`/`master`/`v*`), PR, Manual | Runs Robolectric & JVM unit tests, builds signed non-debuggable Release APK, uploads artifact & publishes GitHub Release |
+| **[`pages.yml`](.github/workflows/pages.yml)** | Push to `docs/**`, Manual | Builds & deploys the static M3 Expressive developer website & privacy policy to GitHub Pages |
+| **[`sync-socials.yml`](.github/workflows/sync-socials.yml)** | Every 12h Cron, Push, Manual | Runs `update_dynamic_readme.py` to refresh `socials.json`, regenerate SVG pulse/streak/bonsai cards & update README markers |
 
 ### Build Locally
 
@@ -178,25 +267,21 @@ This repository includes [`.github/workflows/android-release.yml`](.github/workf
 ./gradlew :app:assembleRelease
 ```
 
----
-
-## If the App or CI Build Is Failing (Troubleshooting)
-
 <details>
-<summary><strong>1. App crashes or Wireless Debugging won't pair on Honor MagicOS 11 / Android 17</strong></summary>
+<summary><strong>Troubleshooting: Wireless ADB on Honor MagicOS 11 / Android 17</strong></summary>
 
-- Open **Debug → Download / Share Log** to export a full `.log` or `.txt` diagnostic bundle (including any `mozuku_crash_latest.log` captured from an earlier crash).
-- In **Developer Options**, ensure **Wireless debugging** is enabled *and* toggle **Allow ADB debugging in charge-only mode** if running Honor MagicOS 11.
-- Exempt Mozuku from Honor's background battery killer under **Settings → Battery → App launch → Manage manually**.
+1. Open **Debug → Share / Save Log** to inspect or export `mozuku_runtime.log` & `mozuku_crash_latest.log`.
+2. In **Developer Options**, enable **Wireless debugging** AND **Allow ADB debugging in charge-only mode** (required on Honor MagicOS 11).
+3. Disable aggressive background killing under **Settings → Battery → App launch → Mozuku → Manage manually**.
 
 </details>
 
 <details>
-<summary><strong>2. GitHub Actions CI build fails</strong></summary>
+<summary><strong>Troubleshooting: GitHub Pages or CI Release Workflows</strong></summary>
 
-- Ensure **JDK 21** is selected (`temurin` `21` in `android-release.yml`) — AGP `9.1.1`, Gradle `9.3.1`, and Robolectric SDK `36` require Java 21.
-- Never commit `local.properties` or a raw `debug.keystore`; CI decodes `debug.keystore.base64` automatically.
-- Verify **Settings → Actions → General → Workflow permissions** allows **Read and write permissions** so `gh release create` can publish APK releases.
+- **GitHub Pages (`pages.yml`)**: Enable **Settings → Pages → Source: GitHub Actions** once in your repository settings so `configure-pages@v5` can deploy `docs/`.
+- **Persistent APK Signing (`android-release.yml`)**: Add `KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` in **Settings → Secrets and variables → Actions** so future APK releases keep matching update signatures.
+- **Java Toolchain**: CI uses **JDK 21 (Temurin)** to match AGP `9.1.1`, Gradle `9.3.1`, and `compileSdk 36.1`.
 
 </details>
 
@@ -206,19 +291,32 @@ This repository includes [`.github/workflows/android-release.yml`](.github/workf
 
 ```text
 Mozuku/
-├── .github/workflows/android-release.yml   # Automated CI tests, signed Release APK & GitHub Releases
-├── docs/mozuku-banner.svg                  # Orion-inspired README hero graphic
+├── .github/
+│   ├── scripts/update_dynamic_readme.py        # Dynamic README, social sync & procedural SVG generator
+│   └── workflows/
+│       ├── android-release.yml                 # Unit tests, signed Release APK & GitHub Release publisher
+│       ├── pages.yml                           # GitHub Pages website deployment
+│       └── sync-socials.yml                    # 12h social handle/PFP sync + README SVG updater
+├── docs/                                       # Public GitHub Pages Developer Showcase & Privacy Policy
+│   ├── mozuku-banner.svg                       # Trailhead-inspired animated hero banner
+│   ├── assets/
+│   │   ├── mozuku-typing.svg                   # Self-hosted animated SVG typewriter subtitle
+│   │   ├── mozuku-streak-card.svg              # Animated water-ripple commit streak & pulse card
+│   │   ├── mozuku-bonsai.svg                   # Procedural living Bonsai tree driven by repo commits
+│   │   └── mozuku-architecture-tree.svg        # 6-subsystem visual architecture map
+│   ├── data/socials.json                       # Auto-synced TikTok, YouTube & GitHub metadata
+│   ├── index.html & styles.css & app.js        # Material 3 Expressive website (zero password gate)
+│   └── privacy.html                            # Google Play Console compliant Privacy Policy
 ├── app/src/main/java/com/example/
-│   ├── MozukuApplication.kt                # Initializes MozukuLogger on app boot
-│   ├── MainActivity.kt                     # Pre-access onboarding gate + adaptive NavBar/NavRail + Options Studio
-│   ├── data/MozukuPreferencesRepository.kt # DataStore for profile, setup gate, authorized apps & options
-│   ├── debug/                              # CrashHandler, LogcatCollector, RollingLogStorage, MozukuLog
-│   ├── service/                            # AdbMdnsDiscovery, MozukuServiceBridge, DeviceDiagnostics
-│   └── ui/
-│       ├── components/                     # ExpressiveComponents, OrionBackdropCanvas, ThemeStudioSheet
-│       ├── screens/                        # OnboardingGate, SetupWizard, HomeDashboard, AuthorizedApps, DebugConsole, AboutRepo
-│       └── theme/                          # Theme.kt, ThemePalettes.kt (14 palettes), Color.kt, Type.kt
-├── LICENSE                                 # Apache License 2.0
+│   ├── MozukuApplication.kt                    # Initializes crash catcher & rolling logger
+│   ├── MainActivity.kt                         # Intro, onboarding gate, adaptive NavBar/NavRail & Options Studio
+│   ├── audio/MozukuSfxEngine.kt                # AudioTrack USAGE_MEDIA PCM tone synthesizer
+│   ├── data/MozukuPreferencesRepository.kt     # DataStore preferences, scopes & theme state
+│   ├── debug/                                  # CrashHandler, LogcatCollector, RollingLogStorage, MozukuLog
+│   ├── service/                                # AdbMdnsDiscovery, ServiceDoctor, Watchdog, MozukuTileService
+│   ├── shizuku/                                # MozukuPrivilegedServer (Android 17 binder fix), PermissionActivity
+│   └── ui/                                     # Compose screens, Developer Lab & Expressive Theme Studio
+├── LICENSE                                     # Apache License 2.0
 └── README.md
 ```
 
@@ -226,8 +324,15 @@ Mozuku/
 
 ## Credits & License
 
-- **Created & Modded by**: **[secrettoplatatito-wq](https://github.com/secretoplatatito-wq) / Yuangames77**
-- **Upstream Source**: [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku)
+- **Created & Maintained by**: **[Yuan (`secrettoplatatito-wq` / `Yuangames77`)](https://github.com/secretoplatatito-wq)**
+- **Upstream Foundation**: [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku)
 - **UI & Expressive Motion Inspiration**: [RookieEnough/Orion-Store](https://github.com/RookieEnough/Orion-Store)
 
-Licensed under the **Apache License, Version 2.0**. See [`LICENSE`](LICENSE) for details.
+Licensed under the **Apache License, Version 2.0**. See [`LICENSE`](LICENSE) for full terms.
+
+<div align="center">
+  <br />
+  <a href="#top">
+    <img src="https://img.shields.io/badge/BACK%20TO%20TOP-%E2%AC%86-6366F1?style=for-the-badge" alt="Back to Top" />
+  </a>
+</div>

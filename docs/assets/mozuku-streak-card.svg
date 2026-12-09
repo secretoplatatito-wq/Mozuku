@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="250" viewBox="0 0 840 250" fill="none">
+  <defs>
+    <linearGradient id="streakBg" x1="0" y1="0" x2="840" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#131020"/>
+      <stop offset="50%" stop-color="#1B1633"/>
+      <stop offset="100%" stop-color="#0D192B"/>
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F472B6"/>
+      <stop offset="50%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <clipPath id="streakClip">
+      <rect x="0" y="0" width="840" height="250" rx="26"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#streakClip)">
+    <rect width="840" height="250" fill="url(#streakBg)"/>
+    <rect x="0.75" y="0.75" width="838.5" height="248.5" rx="25.5" stroke="#4C1D95" stroke-opacity="0.7" stroke-width="1.5"/>
+
+    <!-- Top header bar -->
+    <circle cx="42" cy="34" r="14" fill="#3B0764" stroke="#C084FC" stroke-width="1.5"/>
+    <text x="42" y="39" text-anchor="middle" fill="#F5D0FE" font-family="system-ui, sans-serif" font-size="13" font-weight="800">M</text>
+    <text x="66" y="38" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="700">
+      Mozuku Build Streak &amp; Repository Pulse
+    </text>
+    <text x="812" y="38" text-anchor="end" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="12">
+      @secretoplatatito-wq/Mozuku · Updated 2026-12-09 10:34 UTC
+    </text>
+    <line x1="28" y1="56" x2="812" y2="56" stroke="#312E81" stroke-opacity="0.6"/>
+
+    <!-- Left Stat: Current Streak -->
+    <g transform="translate(150, 126)">
+      <text x="0" y="-26" text-anchor="middle" fill="#F472B6" font-family="system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2">CURRENT STREAK</text>
+      <text x="0" y="14" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="40" font-weight="800">2</text>
+      <text x="0" y="38" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12.5">day(s) · 2 active days</text>
+    </g>
+
+    <line x1="285" y1="74" x2="285" y2="178" stroke="#334155" stroke-opacity="0.55"/>
+
+    <!-- Center Stat: Highlighted Ring for Total Commits -->
+    <g transform="translate(420, 126)">
+      <circle cx="0" cy="-2" r="50" stroke="#1E1B4B" stroke-width="6"/>
+      <circle cx="0" cy="-2" r="50" stroke="url(#ringGrad)" stroke-width="6" stroke-dasharray="260 60" stroke-linecap="round">
+        <animateTransform attributeName="transform" type="rotate" from="0 0 -2" to="360 0 -2" dur="14s" repeatCount="indefinite"/>
+      </circle>
+      <text x="0" y="7" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="30" font-weight="800">10</text>
+      <text x="0" y="25" text-anchor="middle" fill="#C4B5FD" font-family="system-ui, sans-serif" font-size="11" font-weight="700">COMMITS</text>
+    </g>
+
+    <line x1="555" y1="74" x2="555" y2="178" stroke="#334155" stroke-opacity="0.55"/>
+
+    <!-- Right Stat: Longest Streak & Releases -->
+    <g transform="translate(690, 126)">
+      <text x="0" y="-26" text-anchor="middle" fill="#38BDF8" font-family="system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2">RELEASES &amp; CODE</text>
+      <text x="0" y="14" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="34" font-weight="800">4 APK · 0 ★</text>
+      <text x="0" y="38" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12.5">Best streak 2d · 12,029 Kotlin LoC</text>
+    </g>
+
+    <!-- Animated Dual Water Ripple Waves (Streak-Card inspired) -->
+    <g opacity="0.5">
+      <path d="M0,214 Q140,194 280,214 T560,214 T840,214 T1120,214 T1400,214 T1680,214 L1680,255 L0,255 Z" fill="#6D28D9" opacity="0.48">
+        <animateTransform attributeName="transform" type="translate" from="0 0" to="-560 0" dur="10s" repeatCount="indefinite"/>
+      </path>
+      <path d="M0,224 Q140,206 280,224 T560,224 T840,224 T1120,224 T1400,224 T1680,224 L1680,255 L0,255 Z" fill="#0284C7" opacity="0.42">
+        <animateTransform attributeName="transform" type="translate" from="-560 0" to="0 0" dur="13s" repeatCount="indefinite"/>
+      </path>
+    </g>
+  </g>
+</svg>
