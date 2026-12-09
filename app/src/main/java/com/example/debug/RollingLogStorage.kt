@@ -270,8 +270,9 @@ class RollingLogStorage(
                         blocks.add(parsed to list)
                         currentLines = list
                     } else if (raw.isNotBlank()) {
-                        if (currentLines != null) {
-                            currentLines!!.add(raw)
+                        val activeList = currentLines
+                        if (activeList != null) {
+                            activeList.add(raw)
                         } else {
                             val standalone = parseRawLine(raw)
                             val list = mutableListOf(raw)

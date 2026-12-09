@@ -30,7 +30,8 @@ class CrashHandler(
             val report = buildString {
                 appendLine("================ FATAL UNCAUGHT CRASH ================")
                 appendLine("Timestamp        : $timestamp")
-                appendLine("Thread           : ${thread.name} (id=${thread.id})")
+                val tid = if (android.os.Build.VERSION.SDK_INT >= 36) thread.threadId() else @Suppress("DEPRECATION") thread.id
+                appendLine("Thread           : ${thread.name} (id=$tid)")
                 appendLine("Exception        : ${throwable::class.java.name}: ${throwable.message}")
                 if (env != null) {
                     append(env.toFormattedReport())

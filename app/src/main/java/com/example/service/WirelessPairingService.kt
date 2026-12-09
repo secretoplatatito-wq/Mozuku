@@ -71,6 +71,7 @@ object MozukuServiceBridge {
         _snapshot.update(transform)
     }
 
+    @android.annotation.SuppressLint("RestrictedApi")
     @Synchronized
     fun initShizukuListeners(context: Context) {
         MozukuAdbKeyStore.getOrCreate(context.applicationContext)
@@ -115,6 +116,7 @@ object MozukuServiceBridge {
         }
     }
 
+    @android.annotation.SuppressLint("RestrictedApi")
     fun refreshBinderStatus() {
         val alive = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
         val uid = if (alive) runCatching { Shizuku.getUid() }.getOrDefault(-1) else -1

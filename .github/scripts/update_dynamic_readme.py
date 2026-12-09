@@ -770,7 +770,8 @@ def update_readme_sections(socials, metrics):
         readme = f.read()
 
     if metrics.get("release_fetched"):
-        tag_label = urllib.parse.quote(f"DOWNLOAD {metrics['latest_tag']} APK", safe="")
+        safe_tag = str(metrics["latest_tag"]).replace("-", "--").replace("_", "__")
+        tag_label = urllib.parse.quote(f"DOWNLOAD {safe_tag} APK", safe="")
         hero_buttons_md = f"""<p>
   <a href="{metrics['latest_apk_url']}">
     <img src="https://img.shields.io/badge/{tag_label}-6366F1?style=for-the-badge&logo=android&logoColor=white" alt="Download {esc(metrics['latest_tag'])} APK" />

@@ -38,6 +38,7 @@ import kotlin.system.exitProcess
  * BinderContainer to any running Shizuku-enabled client app (e.g., ZArchiver declaring
  * <pkg>.shizuku) as well as Mozuku itself.
  */
+@SuppressLint("RestrictedApi")
 object MozukuPrivilegedServer {
     private val deliveredPids = CopyOnWriteArraySet<String>()
     private val serviceClients = ConcurrentHashMap<Int, ClientRecord>()
@@ -637,7 +638,7 @@ object MozukuPrivilegedServer {
  * Helper entrypoint launched in a child UID-2000 process when a client app requests Shizuku.bindUserService().
  */
 object MozukuUserServiceRunner {
-    @SuppressLint("PrivateApi", "UnsafeDynamicallyLoadedCode")
+    @SuppressLint("PrivateApi", "UnsafeDynamicallyLoadedCode", "RestrictedApi")
     @JvmStatic
     fun main(args: Array<String>) {
         if (args.size < 4) return

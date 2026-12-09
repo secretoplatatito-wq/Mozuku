@@ -113,7 +113,7 @@ object MozukuAdbEngine {
                 error("Could not connect to Wireless Debugging. Make sure Wireless Debugging is ON and 'mozuku' is paired.")
             }
 
-            val endpoint = manager.hostAddress ?: knownHost ?: "127.0.0.1"
+            val endpoint = manager.hostAddress.ifBlank { knownHost ?: "127.0.0.1" }
             MozukuLog.i(TAG, "ADB-over-TLS connected! host=$endpoint (identity=$ADB_DEVICE_NAME)")
             "Connected to ADB-over-TLS ($endpoint)"
         }.onFailure { err ->

@@ -177,6 +177,7 @@ class ShizukuPermissionActivity : ComponentActivity() {
         }
     }
 
+    @android.annotation.SuppressLint("RestrictedApi")
     private fun dispatchDecision(
         repo: MozukuPreferencesRepository,
         packageName: String,

@@ -21,18 +21,18 @@ permissions:
   actions: write
 
 concurrency:
-  group: sync-dynamic-readme-${{ github.ref }}
+  group: sync-dynamic-readme
   cancel-in-progress: false
 
 jobs:
   sync-and-generate:
-    if: github.actor != 'github-actions[bot]'
+    if: github.actor != 'github-actions[bot]' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout full git history
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
 
       - name: Set up Python
@@ -49,17 +49,22 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TARGET_BRANCH="${GITHUB_REF_NAME:-main}"
-          if [[ "$GITHUB_EVENT_NAME" == "release" || "$GITHUB_EVENT_NAME" == "workflow_run" ]]; then
-            TARGET_BRANCH="main"
-          fi
+          TARGET_BRANCH="${{ github.event.repository.default_branch }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data/socials.json docs/mozuku-banner.svg docs/assets/mozuku-*.svg README.md
           if ! git diff --cached --quiet; then
             git commit -m "chore: update dynamic README, SVG stats & latest APK release links"
-            git pull --rebase --autostash origin "${TARGET_BRANCH}" || true
-            git push origin "HEAD:${TARGET_BRANCH}"
+            if ! git push origin "HEAD:${TARGET_BRANCH}"; then
+              git fetch origin "${TARGET_BRANCH}"
+              git reset --hard "origin/${TARGET_BRANCH}"
+              python3 .github/scripts/update_dynamic_readme.py
+              git add docs/data/socials.json docs/mozuku-banner.svg docs/assets/mozuku-*.svg README.md
+              if ! git diff --cached --quiet; then
+                git commit -m "chore: update dynamic README, SVG stats & latest APK release links"
+                git push origin "HEAD:${TARGET_BRANCH}"
+              fi
+            fi
             gh workflow run pages.yml --ref "${TARGET_BRANCH}" || true
           else
             echo "Dynamic README, SVGs, and social profiles are already up to date."
