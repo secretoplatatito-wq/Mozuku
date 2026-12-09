@@ -79,14 +79,14 @@ object MozukuServiceDoctor {
             ),
             ServiceDoctorCheck(
                 id = "shizuku_binder",
-                title = "UID-2000 Shizuku Binder (API v13)",
+                title = "Mozuku Built-in Core (UID-2000 • API v13)",
                 detail = if (service.shizukuBinderActive) {
-                    "Live! Serving UID=${service.shizukuServerUid} to ZArchiver & enabled clients"
+                    "Live! Serving UID=${service.shizukuServerUid} directly to ZArchiver & enabled clients (no external Shizuku needed)."
                 } else {
-                    "Binder offline — start Mozuku engine or launch via Root / ADB command"
+                    "Core standby — start Mozuku's built-in daemon via Wireless Debugging, Root, or USB ADB."
                 },
                 severity = if (service.shizukuBinderActive) DoctorSeverity.OK else DoctorSeverity.ACTION_REQUIRED,
-                actionLabel = if (service.shizukuBinderActive) "Refresh" else "Start Bridge",
+                actionLabel = if (service.shizukuBinderActive) "Refresh" else "Start Core",
                 actionKey = "start_bridge",
             ),
             ServiceDoctorCheck(

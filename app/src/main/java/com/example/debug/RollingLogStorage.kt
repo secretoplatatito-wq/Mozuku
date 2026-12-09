@@ -145,54 +145,155 @@ class RollingLogStorage(
         }
     }
 
-    fun exportLogFile(extension: String = "log"): File {
+    data class FilteredExportResult(
+        val file: File,
+        val matchedEntries: Int,
+        val scope: LogExportScope,
+    )
+
+    fun exportLogFile(extension: String = "log"): File =
+        exportFilteredLogFile(scope = LogExportScope.ALL, extension = extension).file
+
+    fun exportFilteredLogFile(
+        scope: LogExportScope,
+        extension: String = "log",
+        levelFilter: LogLevel? = null,
+        searchQuery: String = "",
+    ): FilteredExportResult {
         synchronized(lock) {
             val exportDir = File(logsDir, "exports").apply { if (!exists()) mkdirs() }
             // Keep export folder tidy
-            exportDir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(5)?.forEach {
+            exportDir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(8)?.forEach {
                 it.delete()
             }
             val safeExt = if (extension.equals("txt", ignoreCase = true)) "txt" else "log"
-            val exportName = "mozuku_debug_${fileStampFormatter.format(Date())}.$safeExt"
+            val exportName = "mozuku_${scope.fileSuffix}_${fileStampFormatter.format(Date())}.$safeExt"
             val outFile = File(exportDir, exportName)
 
-            val snapshot = DeviceEnvironmentInspector.capture(appContext)
+            val snapshot = runCatching { DeviceEnvironmentInspector.capture(appContext) }.getOrNull()
+            var matchedCount = 0
+
+            val includeCrashSnapshot = scope == LogExportScope.ALL ||
+                scope == LogExportScope.ERRORS_ONLY ||
+                scope == LogExportScope.WARN_AND_ERRORS
+
             FileWriter(outFile, false).use { writer ->
                 writer.appendLine("============================================================")
                 writer.appendLine("MOZUKU DIAGNOSTIC LOG EXPORT")
+                writer.appendLine("Export Scope     : ${scope.label}")
                 writer.appendLine("Generated        : ${formatNow()}")
                 writer.appendLine("App Package      : ${appContext.packageName}")
                 writer.appendLine("Attribution      : Made by secrettoplatatito-wq / Yuangames77")
-                writer.appendLine("------------------------------------------------------------")
-                writer.append(snapshot.toFormattedReport())
+                if (snapshot != null) {
+                    writer.appendLine("------------------------------------------------------------")
+                    writer.append(snapshot.toFormattedReport())
+                }
                 writer.appendLine("============================================================")
                 writer.appendLine()
 
-                if (latestCrashFile.exists() && latestCrashFile.length() > 0L) {
+                if (includeCrashSnapshot && latestCrashFile.exists() && latestCrashFile.length() > 0L) {
                     writer.appendLine("----- LATEST CRASH SNAPSHOT -----")
                     writer.appendLine(latestCrashFile.readText())
                     writer.appendLine("---------------------------------")
                     writer.appendLine()
+                    matchedCount++
                 }
 
                 // Append rotated files from oldest to newest, then active file
                 for (index in maxArchiveCount downTo 1) {
                     val rotated = File(logsDir, "mozuku_runtime.$index.log")
                     if (rotated.exists() && rotated.length() > 0L) {
-                        writer.appendLine("----- ARCHIVE #$index (${rotated.name}) -----")
-                        rotated.bufferedReader().use { reader -> reader.copyTo(writer) }
-                        writer.appendLine()
+                        if (scope == LogExportScope.ALL) {
+                            writer.appendLine("----- ARCHIVE #$index (${rotated.name}) -----")
+                            rotated.bufferedReader().use { reader -> reader.copyTo(writer) }
+                            writer.appendLine()
+                            matchedCount++
+                        } else {
+                            matchedCount += writeFilteredRecords(
+                                sourceFile = rotated,
+                                sectionTitle = "ARCHIVE #$index (${rotated.name})",
+                                scope = scope,
+                                levelFilter = levelFilter,
+                                searchQuery = searchQuery,
+                                writer = writer,
+                            )
+                        }
                     }
                 }
 
-                if (activeLogFile.exists()) {
-                    writer.appendLine("----- ACTIVE LOG (${activeLogFile.name}) -----")
-                    activeLogFile.bufferedReader().use { reader -> reader.copyTo(writer) }
+                if (activeLogFile.exists() && activeLogFile.length() > 0L) {
+                    if (scope == LogExportScope.ALL) {
+                        writer.appendLine("----- ACTIVE LOG (${activeLogFile.name}) -----")
+                        activeLogFile.bufferedReader().use { reader -> reader.copyTo(writer) }
+                        matchedCount += _entries.value.size
+                    } else {
+                        matchedCount += writeFilteredRecords(
+                            sourceFile = activeLogFile,
+                            sectionTitle = "ACTIVE LOG (${activeLogFile.name})",
+                            scope = scope,
+                            levelFilter = levelFilter,
+                            searchQuery = searchQuery,
+                            writer = writer,
+                        )
+                    }
+                }
+
+                if (matchedCount == 0 && scope != LogExportScope.ALL) {
+                    writer.appendLine("(No log entries matched scope '${scope.label}' yet.)")
                 }
                 writer.flush()
             }
-            return outFile
+            return FilteredExportResult(file = outFile, matchedEntries = matchedCount, scope = scope)
         }
+    }
+
+    /**
+     * Groups multi-line stack traces with their parent timestamped header line so
+     * filtering for ERRORS_ONLY preserves full stack traces.
+     */
+    private fun writeFilteredRecords(
+        sourceFile: File,
+        sectionTitle: String,
+        scope: LogExportScope,
+        levelFilter: LogLevel?,
+        searchQuery: String,
+        writer: FileWriter,
+    ): Int {
+        val blocks = mutableListOf<Pair<LogEntry, MutableList<String>>>()
+        runCatching {
+            sourceFile.bufferedReader().useLines { lines ->
+                var currentLines: MutableList<String>? = null
+                lines.forEach { raw ->
+                    if (LOG_HEADER_REGEX.containsMatchIn(raw)) {
+                        val parsed = parseRawLine(raw)
+                        val list = mutableListOf(raw)
+                        blocks.add(parsed to list)
+                        currentLines = list
+                    } else if (raw.isNotBlank()) {
+                        if (currentLines != null) {
+                            currentLines!!.add(raw)
+                        } else {
+                            val standalone = parseRawLine(raw)
+                            val list = mutableListOf(raw)
+                            blocks.add(standalone to list)
+                            currentLines = list
+                        }
+                    }
+                }
+            }
+        }
+
+        val matchingBlocks = blocks.filter { (entry, _) ->
+            scope.matches(entry, levelFilter, searchQuery)
+        }
+        if (matchingBlocks.isEmpty()) return 0
+
+        writer.appendLine("----- $sectionTitle (${matchingBlocks.size} matched) -----")
+        matchingBlocks.forEach { (_, rawLines) ->
+            rawLines.forEach { line -> writer.appendLine(line) }
+        }
+        writer.appendLine()
+        return matchingBlocks.size
     }
 
     fun clearAllLogs() {
@@ -270,5 +371,6 @@ class RollingLogStorage(
         const val MAX_MEMORY_ENTRIES: Int = 1500
         const val ACTIVE_LOG_FILENAME = "mozuku_runtime.log"
         const val LATEST_CRASH_FILENAME = "mozuku_crash_latest.log"
+        private val LOG_HEADER_REGEX = Regex("""^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3} \[([A-Z])/""")
     }
 }

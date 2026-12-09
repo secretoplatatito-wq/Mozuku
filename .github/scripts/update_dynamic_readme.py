@@ -153,6 +153,42 @@ def sync_socials():
     return data
 
 
+def parse_semver_tuple(tag_name):
+    nums = [int(x) for x in re.findall(r"\d+", str(tag_name or ""))]
+    return tuple(nums) if nums else (0,)
+
+
+def extract_apk_asset(rel):
+    for asset in rel.get("assets", []) or []:
+        name = asset.get("name", "")
+        if name.lower().endswith(".apk"):
+            sz = int(asset.get("size", 0) or 0)
+            return {
+                "apk_url": asset.get("browser_download_url") or rel.get("html_url"),
+                "apk_name": name,
+                "apk_size": f"{sz / (1024 * 1024):.1f} MB" if sz > 0 else "Signed Release",
+            }
+    return None
+
+
+def update_socials_latest_release(socials, metrics):
+    if not isinstance(socials, dict) or not metrics.get("release_fetched"):
+        return socials
+    socials["latestRelease"] = {
+        "tag": metrics["latest_tag"],
+        "name": metrics.get("latest_name") or f"Mozuku {metrics['latest_tag']}",
+        "apkName": metrics["latest_apk_name"],
+        "apkUrl": metrics["latest_apk_url"],
+        "apkSize": metrics["latest_apk_size"],
+        "releaseUrl": metrics.get("latest_release_url", f"https://github.com/{OWNER}/{REPO}/releases/latest"),
+        "publishedAt": metrics.get("latest_published_at", ""),
+    }
+    with open(SOCIALS_PATH, "w", encoding="utf-8") as f:
+        json.dump(socials, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    return socials
+
+
 def compute_git_streaks(dates):
     if not dates:
         return 1, 1, 1
@@ -171,7 +207,7 @@ def compute_git_streaks(dates):
     return current, longest, len(unique_days)
 
 
-def collect_metrics():
+def collect_metrics(socials=None):
     kt_files = glob.glob(os.path.join(ROOT, "app", "src", "main", "java", "**", "*.kt"), recursive=True)
     test_files = glob.glob(os.path.join(ROOT, "app", "src", "test", "**", "*.kt"), recursive=True)
     res_files = glob.glob(os.path.join(ROOT, "app", "src", "main", "res", "**", "*.*"), recursive=True)
@@ -222,24 +258,67 @@ def collect_metrics():
         if len(recent_commits) < 2 and api_recent:
             recent_commits = api_recent
 
-    releases = gh_api(f"repos/{OWNER}/{REPO}/releases?per_page=20")
-    release_count = len(releases) if isinstance(releases, list) else 1
-    latest_tag = "Latest Release"
-    latest_apk_url = f"https://github.com/{OWNER}/{REPO}/releases/latest"
-    latest_apk_name = "Mozuku Release APK"
-    latest_apk_size = "Signed Release"
-    if isinstance(releases, list) and releases:
-        rel = releases[0]
-        latest_tag = rel.get("tag_name") or latest_tag
-        latest_apk_url = rel.get("html_url") or latest_apk_url
-        for asset in rel.get("assets", []):
-            if asset.get("name", "").endswith(".apk"):
-                latest_apk_url = asset.get("browser_download_url", latest_apk_url)
-                latest_apk_name = asset.get("name", latest_apk_name)
-                sz = int(asset.get("size", 0) or 0)
-                if sz > 0:
-                    latest_apk_size = f"{sz / (1024 * 1024):.1f} MB"
-                break
+    releases_list = gh_api(f"repos/{OWNER}/{REPO}/releases?per_page=50")
+    latest_single = gh_api(f"repos/{OWNER}/{REPO}/releases/latest")
+
+    merged_releases = {}
+    if isinstance(releases_list, list):
+        for rel in releases_list:
+            if isinstance(rel, dict) and not rel.get("draft"):
+                tag = rel.get("tag_name") or str(rel.get("id", ""))
+                if tag:
+                    merged_releases[tag] = rel
+    if isinstance(latest_single, dict) and not latest_single.get("draft") and latest_single.get("tag_name"):
+        merged_releases.setdefault(latest_single["tag_name"], latest_single)
+
+    sorted_releases = sorted(
+        merged_releases.values(),
+        key=lambda r: (
+            1 if extract_apk_asset(r) else 0,
+            parse_semver_tuple(r.get("tag_name")),
+            r.get("published_at") or r.get("created_at") or "",
+        ),
+        reverse=True,
+    )
+
+    existing_rel = socials.get("latestRelease", {}) if isinstance(socials, dict) else {}
+    release_fetched = bool(sorted_releases)
+    release_count = len(sorted_releases) if sorted_releases else 1
+    latest_tag = existing_rel.get("tag") or "Latest"
+    latest_name = existing_rel.get("name") or "Mozuku Release"
+    latest_apk_url = existing_rel.get("apkUrl") or f"https://github.com/{OWNER}/{REPO}/releases/latest"
+    latest_apk_name = existing_rel.get("apkName") or "Mozuku Release APK"
+    latest_apk_size = existing_rel.get("apkSize") or "Signed Release"
+    latest_release_url = existing_rel.get("releaseUrl") or f"https://github.com/{OWNER}/{REPO}/releases/latest"
+    latest_published_at = existing_rel.get("publishedAt") or ""
+    recent_releases = []
+
+    if sorted_releases:
+        top = sorted_releases[0]
+        latest_tag = top.get("tag_name") or latest_tag
+        latest_name = top.get("name") or f"Mozuku {latest_tag}"
+        latest_release_url = top.get("html_url") or latest_release_url
+        latest_published_at = top.get("published_at") or top.get("created_at") or ""
+        apk_info = extract_apk_asset(top)
+        if apk_info:
+            latest_apk_url = apk_info["apk_url"]
+            latest_apk_name = apk_info["apk_name"]
+            latest_apk_size = apk_info["apk_size"]
+        else:
+            latest_apk_url = latest_release_url
+
+        for r in sorted_releases[:5]:
+            r_tag = r.get("tag_name") or "release"
+            r_date = (r.get("published_at") or r.get("created_at") or "")[:10]
+            r_apk = extract_apk_asset(r)
+            recent_releases.append({
+                "tag": r_tag,
+                "date": r_date or "recent",
+                "apk_name": r_apk["apk_name"] if r_apk else r_tag,
+                "apk_url": r_apk["apk_url"] if r_apk else (r.get("html_url") or latest_release_url),
+                "apk_size": r_apk["apk_size"] if r_apk else "Release Page",
+                "release_url": r.get("html_url") or latest_release_url,
+            })
 
     current_streak, longest_streak, active_days = compute_git_streaks(raw_dates)
     now_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -256,11 +335,16 @@ def collect_metrics():
         "stars": stars,
         "forks": forks,
         "open_issues": open_issues,
+        "release_fetched": release_fetched,
         "release_count": max(release_count, 1),
         "latest_tag": latest_tag,
+        "latest_name": latest_name,
         "latest_apk_url": latest_apk_url,
         "latest_apk_name": latest_apk_name,
         "latest_apk_size": latest_apk_size,
+        "latest_release_url": latest_release_url,
+        "latest_published_at": latest_published_at,
+        "recent_releases": recent_releases,
         "recent_commits": recent_commits,
         "now_utc": now_utc,
     }
@@ -685,7 +769,25 @@ def update_readme_sections(socials, metrics):
     with open(README_PATH, "r", encoding="utf-8") as f:
         readme = f.read()
 
-    pulse_md = f"""| Live Telemetry Metric | Current Value | Source |
+    if metrics.get("release_fetched"):
+        tag_label = urllib.parse.quote(f"DOWNLOAD {metrics['latest_tag']} APK", safe="")
+        hero_buttons_md = f"""<p>
+  <a href="{metrics['latest_apk_url']}">
+    <img src="https://img.shields.io/badge/{tag_label}-6366F1?style=for-the-badge&logo=android&logoColor=white" alt="Download {esc(metrics['latest_tag'])} APK" />
+  </a>
+  <a href="https://{OWNER}.github.io/{REPO}/">
+    <img src="https://img.shields.io/badge/CREATOR%20WEBSITE-A855F7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open Creator Website" />
+  </a>
+  <a href="https://{OWNER}.github.io/{REPO}/privacy.html">
+    <img src="https://img.shields.io/badge/PRIVACY%20%26%20PLAY%20POLICY-0EA5E9?style=for-the-badge&logo=shield&logoColor=white" alt="Privacy Policy" />
+  </a>
+  <a href="https://github.com/{OWNER}/{REPO}/issues/new">
+    <img src="https://img.shields.io/badge/REPORT%20ISSUE-EC4899?style=for-the-badge&logo=github&logoColor=white" alt="Report Issue" />
+  </a>
+</p>"""
+        readme = replace_section(readme, "hero-download-buttons", hero_buttons_md)
+
+        pulse_md = f"""| Live Telemetry Metric | Current Value | Source |
 | :--- | :--- | :--- |
 | **Latest Release APK** | [**`{metrics['latest_tag']}` ({metrics['latest_apk_size']})**]({metrics['latest_apk_url']}) | Auto-built signed Release APK (`:app:assembleRelease`) |
 | **Commit Streak** | **{metrics['current_streak']} day(s)** *(Best: {metrics['longest_streak']}d · {metrics['active_days']} active days)* | Git history & GitHub Action scheduler |
@@ -693,6 +795,14 @@ def update_readme_sections(socials, metrics):
 | **Repository Traction** | **{metrics['stars']} stars** · **{metrics['forks']} forks** · **{metrics['commits']} commits** | [`secretoplatatito-wq/Mozuku`](https://github.com/{OWNER}/{REPO}) |
 | **Target Environment** | **Android 17 (API 36.1+)** · **Honor MagicOS 11** | `compileSdk` 36.1 · `minSdk` 24 |
 | **Last Dynamic Sync** | `{metrics['now_utc']}` | Automated via `sync-socials.yml` |"""
+        readme = replace_section(readme, "mozuku-pulse", pulse_md)
+
+        rel_rows = ["| Release Tag | Direct Signed APK | Size | Published |", "| :--- | :--- | :--- | :--- |"]
+        for r in metrics.get("recent_releases", []):
+            rel_rows.append(
+                f"| [**`{r['tag']}`**]({r['release_url']}) | [{r['apk_name']}]({r['apk_url']}) | {r['apk_size']} | `{r['date']}` |"
+            )
+        readme = replace_section(readme, "recent-releases", "\n".join(rel_rows))
 
     tk_main = socials.get("tiktokMain", {})
     tk_alt = socials.get("tiktokAlt", {})
@@ -717,7 +827,6 @@ def update_readme_sections(socials, metrics):
         commit_rows.append(f"| `HEAD` | `{OWNER}` | `{datetime.date.today().isoformat()}` | Mozuku dynamic documentation & CI release pipeline |")
     commits_md = "\n".join(commit_rows)
 
-    readme = replace_section(readme, "mozuku-pulse", pulse_md)
     readme = replace_section(readme, "creator-socials", socials_md)
     readme = replace_section(readme, "recent-commits", commits_md)
 
@@ -727,7 +836,8 @@ def update_readme_sections(socials, metrics):
 
 def main():
     socials = sync_socials()
-    metrics = compute_git_streaks_and_metrics = collect_metrics()
+    metrics = collect_metrics(socials)
+    socials = update_socials_latest_release(socials, metrics)
     write_banner_svg(metrics)
     write_typing_svg()
     write_streak_card_svg(metrics)

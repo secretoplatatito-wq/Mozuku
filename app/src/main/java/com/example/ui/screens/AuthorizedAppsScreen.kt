@@ -157,17 +157,17 @@ fun AuthorizedAppsScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = if (uiState.service.shizukuBinderActive) {
-                                "Shizuku Bridge Active (UID ${uiState.service.shizukuServerUid} • API v${uiState.service.shizukuApiVersion})"
+                                "Mozuku Core Active (Built-in UID-${uiState.service.shizukuServerUid} • API v${uiState.service.shizukuApiVersion})"
                             } else {
-                                "UID-2000 Shizuku Bridge Not Started"
+                                "Mozuku Built-in Core Standby"
                             },
                             style = MaterialTheme.typography.labelLarge,
                         )
                         Text(
                             text = if (uiState.service.shizukuBinderActive) {
-                                "Toggle apps below — changes sync live to ZArchiver & Shizuku clients."
+                                "Toggle apps below — Mozuku powers ZArchiver & Shizuku clients directly with no external app needed."
                             } else {
-                                "Pair 'mozuku' in Wireless Debugging and start Mozuku before opening client apps."
+                                "Mozuku IS your standalone UID-2000 engine. Pair 'mozuku' once and tap Start."
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -6,9 +6,11 @@ import com.example.audio.UiSfxPreset
 import com.example.data.AppApiScope
 import com.example.data.MozukuPreferencesRepository
 import com.example.debug.LogEntry
+import com.example.debug.LogExportScope
 import com.example.debug.LogLevel
 import com.example.security.DeveloperVault
 import com.example.service.MozukuAdbEngine
+import com.example.service.MozukuCoreStatus
 import com.example.service.MozukuServiceSnapshot
 import com.example.shizuku.MozukuAuthBridge
 import com.example.ui.IntroGateStage
@@ -100,5 +102,60 @@ class ExampleUnitTest {
         val parsed = MozukuPreferencesRepository.parseScopesSet(serialized)
         assertEquals(original, parsed)
         assertEquals(5, AppApiScope.ALL_IDS.size)
+    }
+
+    @Test
+    fun `log export scopes filter errors pairing and custom queries accurately`() {
+        val debugAdb = LogEntry(
+            timestamp = "2026-12-09 05:00:00.000",
+            level = LogLevel.DEBUG,
+            tag = "AdbMdns",
+            message = "Found wireless pairing port 37419",
+            source = "MOZUKU",
+        )
+        val warnEntry = LogEntry(
+            timestamp = "2026-12-09 05:00:01.000",
+            level = LogLevel.WARN,
+            tag = "Watchdog",
+            message = "Binder slow",
+            source = "MOZUKU",
+        )
+        val errorEntry = LogEntry(
+            timestamp = "2026-12-09 05:00:02.000",
+            level = LogLevel.ERROR,
+            tag = "Socket",
+            message = "Connection reset",
+            source = "CATCH",
+        )
+        val crashEntry = LogEntry(
+            timestamp = "2026-12-09 05:00:03.000",
+            level = LogLevel.CRASH,
+            tag = "CrashHandler",
+            message = "IllegalStateException",
+            source = "FATAL",
+        )
+
+        val entries = listOf(debugAdb, warnEntry, errorEntry, crashEntry)
+
+        val errorsOnly = entries.filter { LogExportScope.ERRORS_ONLY.matches(it) }
+        assertEquals(listOf(errorEntry, crashEntry), errorsOnly)
+
+        val warnAndErrors = entries.filter { LogExportScope.WARN_AND_ERRORS.matches(it) }
+        assertEquals(listOf(warnEntry, errorEntry, crashEntry), warnAndErrors)
+
+        val pairingOnly = entries.filter { LogExportScope.ADB_PAIRING.matches(it) }
+        assertEquals(listOf(debugAdb, warnEntry), pairingOnly)
+
+        val filtered = entries.filter {
+            LogExportScope.CURRENT_FILTER.matches(it, levelFilter = LogLevel.ERROR, searchQuery = "reset")
+        }
+        assertEquals(listOf(errorEntry), filtered)
+    }
+
+    @Test
+    fun `service core statuses distinguish connect port ready from paired redirecting`() {
+        assertTrue(MozukuCoreStatus.CONNECT_PORT_READY != MozukuCoreStatus.PAIRED_REDIRECTING)
+        val snap = MozukuServiceSnapshot(status = MozukuCoreStatus.CONNECT_PORT_READY)
+        assertEquals(MozukuCoreStatus.CONNECT_PORT_READY, snap.status)
     }
 }

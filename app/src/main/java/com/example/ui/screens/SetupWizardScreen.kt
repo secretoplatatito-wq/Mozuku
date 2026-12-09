@@ -675,8 +675,8 @@ private fun Step3DeveloperModeCard(
                     )
                     SetupChecklistRow(
                         number = "3",
-                        title = "Enter 6-digit code -> Start UID-2000 Bridge",
-                        detail = "Reply in the notification (or below). Once paired, Mozuku connects ADB-over-TLS and activates Shizuku compatibility for ZArchiver.",
+                        title = "Enter 6-digit code -> Start Built-in Mozuku Core",
+                        detail = "Reply in the persistent pairing notification (or below). Mozuku IS its own UID-2000 engine — no external Shizuku app needed.",
                     )
                 }
             }
@@ -714,9 +714,9 @@ private fun Step3DeveloperModeCard(
                 )
                 ExpressivePillChip(
                     text = if (service.shizukuBinderActive) {
-                        "Shizuku Binder UID ${service.shizukuServerUid}"
+                        "Mozuku Core UID ${service.shizukuServerUid}"
                     } else {
-                        "Binder Pending"
+                        "Core Standby"
                     },
                     containerColor = if (service.shizukuBinderActive) {
                         MaterialTheme.colorScheme.tertiaryContainer

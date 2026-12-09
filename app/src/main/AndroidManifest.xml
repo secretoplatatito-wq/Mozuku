@@ -3,12 +3,17 @@
 
     <!-- Step 1 Notification Gate & Wireless Debugging Pairing Notification -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
-    <!-- Local Wireless Debugging mDNS Discovery (NsdManager) -->
+    <!-- Local Wireless Debugging mDNS Discovery (NsdManager) & Android 17 Localhost Loopback -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <uses-permission android:name="android.permission.USE_LOOPBACK_INTERFACE" />
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
 
     <!-- Scoped queries for launcher apps in Authorized Apps manager -->
     <queries>
@@ -65,6 +70,12 @@
         <receiver
             android:name=".service.PairingReplyReceiver"
             android:exported="false" />
+
+        <!-- Background Foreground-Service monitor for mDNS Wireless Debugging pairing (no floating window needed) -->
+        <service
+            android:name=".service.MozukuPairingService"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
 
         <!-- Quick Settings Tile for one-tap Mozuku inspection & start -->
         <service

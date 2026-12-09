@@ -6,6 +6,11 @@ on:
     paths:
       - "docs/**"
       - ".github/workflows/pages.yml"
+  release:
+    types: [published, released, edited]
+  workflow_run:
+    workflows: ["Mozuku Android CI & APK Release", "Sync Socials & Dynamic README"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:

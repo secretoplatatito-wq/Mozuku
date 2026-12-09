@@ -139,9 +139,105 @@
     }
   }
 
-  async function hydrateFromRepoAndLiveApis() {
+  function parseSemver(tag) {
+    const nums = String(tag || "").match(/\d+/g);
+    return nums ? nums.map((n) => parseInt(n, 10)) : [0];
+  }
+
+  function compareSemver(aTag, bTag) {
+    const a = parseSemver(aTag);
+    const b = parseSemver(bTag);
+    const len = Math.max(a.length, b.length);
+    for (let i = 0; i < len; i++) {
+      const av = a[i] || 0;
+      const bv = b[i] || 0;
+      if (av !== bv) return av - bv;
+    }
+    return 0;
+  }
+
+  function formatBytesMb(bytes) {
+    if (!bytes || bytes <= 0) return "";
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function toReleaseCandidate(raw) {
+    if (!raw || raw.draft) return null;
+    if (raw.tag_name) {
+      const apkAsset = (raw.assets || []).find(
+        (a) => a && a.name && a.name.toLowerCase().endsWith(".apk")
+      );
+      return {
+        tag: raw.tag_name,
+        name: raw.name || `Mozuku ${raw.tag_name}`,
+        apkName: (apkAsset && apkAsset.name) || "",
+        apkUrl: (apkAsset && apkAsset.browser_download_url) || raw.html_url,
+        apkSize: apkAsset ? formatBytesMb(apkAsset.size) : "",
+        hasApk: Boolean(apkAsset && apkAsset.browser_download_url),
+        releaseUrl: raw.html_url || "https://github.com/secretoplatatito-wq/Mozuku/releases/latest",
+        publishedAt: raw.published_at || raw.created_at || "",
+      };
+    }
+    if (raw.tag) {
+      return {
+        tag: raw.tag,
+        name: raw.name || `Mozuku ${raw.tag}`,
+        apkName: raw.apkName || "",
+        apkUrl: raw.apkUrl || raw.releaseUrl,
+        apkSize: raw.apkSize || "",
+        hasApk: Boolean(raw.apkUrl && raw.apkUrl.toLowerCase().endsWith(".apk")),
+        releaseUrl: raw.releaseUrl || "https://github.com/secretoplatatito-wq/Mozuku/releases/latest",
+        publishedAt: raw.publishedAt || "",
+      };
+    }
+    return null;
+  }
+
+  function pickNewestRelease(candidates) {
+    const valid = candidates.map(toReleaseCandidate).filter(Boolean);
+    if (!valid.length) return null;
+    valid.sort((a, b) => {
+      if (a.hasApk !== b.hasApk) return (b.hasApk ? 1 : 0) - (a.hasApk ? 1 : 0);
+      const cmp = compareSemver(b.tag, a.tag);
+      if (cmp !== 0) return cmp;
+      return String(b.publishedAt || "").localeCompare(String(a.publishedAt || ""));
+    });
+    return valid[0];
+  }
+
+  function applyLatestReleaseToDom(rel) {
+    if (!rel) return;
+    const tagEl = document.getElementById("repoLatestTag");
+    const relBtn = document.getElementById("latestReleaseBtn");
+    const relLabel = document.getElementById("latestReleaseLabel");
+    const apkLink = document.getElementById("repoReleaseApkLink");
+    const metaEl = document.getElementById("latestApkMeta");
+
+    const sizePart = rel.apkSize ? ` (${rel.apkSize})` : "";
+    const dlUrl = rel.apkUrl || rel.releaseUrl;
+
+    if (tagEl && rel.tag) tagEl.textContent = rel.tag;
+    if (relLabel && rel.tag) {
+      relLabel.textContent = `Download ${rel.tag} APK${sizePart}`;
+    }
+    if (relBtn && dlUrl) relBtn.href = dlUrl;
+    if (apkLink && dlUrl) {
+      apkLink.href = dlUrl;
+      if (rel.tag) apkLink.textContent = `Download ${rel.tag} APK`;
+    }
+    if (metaEl) {
+      const dateStr = rel.publishedAt ? rel.publishedAt.slice(0, 10) : "Auto-synced";
+      const filePart = rel.apkName ? `${rel.apkName} • ` : "";
+      metaEl.textContent = `Newest build detected: ${rel.tag} (${filePart}${dateStr})`;
+    }
+  }
+
+  async function hydrateFromRepoAndLiveApis(forceFresh = false) {
+    const releaseCandidates = [];
+    const cacheBust = forceFresh ? `&_=${Date.now()}` : "";
+
     try {
-      const res = await fetch("data/socials.json", { cache: "no-store" });
+      const res = await fetch(`data/socials.json?v=${Date.now()}`, { cache: "no-store" });
       if (res.ok) {
         const socials = await res.json();
         if (socials.developer && socials.developer.avatarUrl) {
@@ -157,18 +253,25 @@
           if (updatedEl) updatedEl.textContent = socials.updatedAt.slice(0, 10);
         }
 
+        if (socials.latestRelease) {
+          releaseCandidates.push(socials.latestRelease);
+          applyLatestReleaseToDom(pickNewestRelease(releaseCandidates));
+        }
+
         // Kick off live client-side refresh for both TikTok accounts
         refreshLiveTikTokProfile("tiktokMain", socials.tiktokMain);
         refreshLiveTikTokProfile("tiktokAlt", socials.tiktokAlt);
       }
     } catch (_) {}
 
-    // Live GitHub Developer + Repo + Latest Release lookup
+    // Live GitHub Developer + Repo + All Releases + Latest Release lookup (no-store)
     try {
-      const [userRes, repoRes, relRes] = await Promise.all([
-        fetch("https://api.github.com/users/secretoplatatito-wq"),
-        fetch("https://api.github.com/repos/secretoplatatito-wq/Mozuku"),
-        fetch("https://api.github.com/repos/secretoplatatito-wq/Mozuku/releases/latest"),
+      const fetchOpts = { cache: "no-store" };
+      const [userRes, repoRes, relListRes, relLatestRes] = await Promise.all([
+        fetch("https://api.github.com/users/secretoplatatito-wq", fetchOpts),
+        fetch("https://api.github.com/repos/secretoplatatito-wq/Mozuku", fetchOpts),
+        fetch(`https://api.github.com/repos/secretoplatatito-wq/Mozuku/releases?per_page=30${cacheBust}`, fetchOpts),
+        fetch(`https://api.github.com/repos/secretoplatatito-wq/Mozuku/releases/latest${forceFresh ? `?t=${Date.now()}` : ""}`, fetchOpts),
       ]);
 
       if (userRes.ok) {
@@ -191,24 +294,44 @@
         }
       }
 
-      if (relRes.ok) {
-        const rel = await relRes.json();
-        const tagEl = document.getElementById("repoLatestTag");
-        const relBtn = document.getElementById("latestReleaseBtn");
-        const relLabel = document.getElementById("latestReleaseLabel");
-        const apkLink = document.getElementById("repoReleaseApkLink");
-        const apkAsset = (rel.assets || []).find((a) => a.name && a.name.endsWith(".apk"));
-        const targetUrl = (apkAsset && apkAsset.browser_download_url) || rel.html_url;
-        if (tagEl && rel.tag_name) tagEl.textContent = rel.tag_name;
-        if (relLabel && rel.tag_name) relLabel.textContent = `Download ${rel.tag_name} APK`;
-        if (relBtn && targetUrl) relBtn.href = targetUrl;
-        if (apkLink && targetUrl) apkLink.href = targetUrl;
+      if (relListRes.ok) {
+        const list = await relListRes.json();
+        if (Array.isArray(list)) {
+          list.forEach((item) => releaseCandidates.push(item));
+        }
+      }
+
+      if (relLatestRes.ok) {
+        const latest = await relLatestRes.json();
+        if (latest) releaseCandidates.push(latest);
+      }
+
+      const newest = pickNewestRelease(releaseCandidates);
+      if (newest) {
+        applyLatestReleaseToDom(newest);
       } else {
         const tagEl = document.getElementById("repoLatestTag");
-        if (tagEl) tagEl.textContent = "Latest CI Build";
+        if (tagEl) tagEl.textContent = "Releases Page";
       }
-    } catch (_) {}
+    } catch (_) {
+      const newest = pickNewestRelease(releaseCandidates);
+      if (newest) applyLatestReleaseToDom(newest);
+    }
   }
 
-  hydrateFromRepoAndLiveApis();
+  const refreshBtn = document.getElementById("refreshReleaseBtn");
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", async () => {
+      refreshBtn.textContent = "Checking...";
+      refreshBtn.disabled = true;
+      await hydrateFromRepoAndLiveApis(true);
+      refreshBtn.textContent = "Synced ✓";
+      refreshBtn.disabled = false;
+      setTimeout(() => {
+        refreshBtn.textContent = "Check Newest APK";
+      }, 2200);
+    });
+  }
+
+  hydrateFromRepoAndLiveApis(false);
 })();

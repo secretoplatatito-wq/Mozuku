@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 */12 * * *"
   workflow_dispatch:
+  release:
+    types: [published, released, edited]
+  workflow_run:
+    workflows: ["Mozuku Android CI & APK Release"]
+    types: [completed]
   push:
     branches: [ main, master ]
     paths-ignore:
@@ -13,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: sync-dynamic-readme-${{ github.ref }}
@@ -26,6 +32,7 @@ jobs:
       - name: Checkout full git history
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
 
       - name: Set up Python
@@ -39,14 +46,21 @@ jobs:
         run: python3 .github/scripts/update_dynamic_readme.py
 
       - name: Commit & push updated socials, SVGs, and dynamic README
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          TARGET_BRANCH="${GITHUB_REF_NAME:-main}"
+          if [[ "$GITHUB_EVENT_NAME" == "release" || "$GITHUB_EVENT_NAME" == "workflow_run" ]]; then
+            TARGET_BRANCH="main"
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data/socials.json docs/mozuku-banner.svg docs/assets/mozuku-*.svg README.md
           if ! git diff --cached --quiet; then
-            git commit -m "chore: update dynamic README, SVG stats & creator socials"
-            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            git commit -m "chore: update dynamic README, SVG stats & latest APK release links"
+            git pull --rebase --autostash origin "${TARGET_BRANCH}" || true
+            git push origin "HEAD:${TARGET_BRANCH}"
+            gh workflow run pages.yml --ref "${TARGET_BRANCH}" || true
           else
             echo "Dynamic README, SVGs, and social profiles are already up to date."
           fi

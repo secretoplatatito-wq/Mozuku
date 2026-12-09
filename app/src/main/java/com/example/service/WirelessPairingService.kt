@@ -31,6 +31,7 @@ enum class MozukuCoreStatus {
     STANDBY,
     DISCOVERING_PAIRING,
     PAIRING_READY,
+    CONNECT_PORT_READY,
     PAIRED_REDIRECTING,
     RUNNING,
 }
@@ -38,7 +39,7 @@ enum class MozukuCoreStatus {
 data class MozukuServiceSnapshot(
     val status: MozukuCoreStatus = MozukuCoreStatus.STANDBY,
     val statusLabel: String = "Standby",
-    val detailMessage: String = "Pair Wireless Debugging ('mozuku') to start UID-2000 Shizuku bridge.",
+    val detailMessage: String = "Pair Wireless Debugging ('mozuku') to start Mozuku's built-in UID-2000 engine.",
     val activeHost: String? = null,
     val activePort: Int? = null,
     val pairingHost: String? = null,
@@ -50,12 +51,13 @@ data class MozukuServiceSnapshot(
     val shizukuServerUid: Int = -1,
     val shizukuApiVersion: Int = -1,
     val lastServerOutput: String? = null,
-    val binderCheckSummary: String = "Ready for verification",
+    val binderCheckSummary: String = "Standby — start Mozuku engine via Wireless Debugging or Root",
 )
 
 /**
- * Coordinates mDNS Wireless Debugging discovery, real SPAKE2+TLS pairing ('mozuku'),
- * ADB-over-TLS shell startup, and live Shizuku Binder monitoring.
+ * Coordinates background foreground-service mDNS Wireless Debugging discovery,
+ * real SPAKE2+TLS pairing ('mozuku'), ADB-over-TLS shell startup, and live
+ * self-contained UID-2000 Binder monitoring.
  */
 object MozukuServiceBridge {
     private val _snapshot = MutableStateFlow(MozukuServiceSnapshot())
@@ -82,7 +84,7 @@ object MozukuServiceBridge {
                 val uid = if (alive) runCatching { Shizuku.getUid() }.getOrDefault(-1) else -1
                 val ver = if (alive) runCatching { Shizuku.getVersion() }.getOrDefault(-1) else -1
                 val patch = if (alive) runCatching { Shizuku.getServerPatchVersion() }.getOrDefault(0) else 0
-                MozukuLog.i("ShizukuBinder", "Binder RECEIVED! ping=$alive uid=$uid api=v$ver.$patch")
+                MozukuLog.i("MozukuCoreBinder", "Mozuku Core Binder RECEIVED! ping=$alive uid=$uid api=v$ver.$patch")
                 _snapshot.update {
                     it.copy(
                         shizukuBinderActive = alive,
@@ -91,25 +93,25 @@ object MozukuServiceBridge {
                         status = if (alive) MozukuCoreStatus.RUNNING else it.status,
                         statusLabel = if (alive) "Mozuku Active (UID $uid)" else it.statusLabel,
                         binderCheckSummary = if (alive) {
-                            "Shizuku Binder LIVE (UID=$uid • API v$ver.$patch)"
+                            "Mozuku Core LIVE (UID=$uid • API v$ver.$patch)"
                         } else {
-                            "Binder unavailable"
+                            "Built-in Core Standby"
                         },
                     )
                 }
             }
             Shizuku.addBinderDeadListener {
-                MozukuLog.w("ShizukuBinder", "Binder DEAD callback fired")
+                MozukuLog.w("MozukuCoreBinder", "Mozuku Core Binder DEAD callback fired")
                 _snapshot.update {
                     it.copy(
                         shizukuBinderActive = false,
                         shizukuServerUid = -1,
-                        binderCheckSummary = "Binder disconnected — reconnect Wireless Debugging",
+                        binderCheckSummary = "Mozuku Core stopped — reconnect Wireless Debugging",
                     )
                 }
             }
         }.onFailure {
-            MozukuLog.recordSilentError("ShizukuBinder", "registerListeners", it)
+            MozukuLog.recordSilentError("MozukuCoreBinder", "registerListeners", it)
         }
     }
 
@@ -123,19 +125,30 @@ object MozukuServiceBridge {
                 shizukuBinderActive = alive,
                 shizukuServerUid = uid,
                 shizukuApiVersion = ver,
+                status = if (alive) MozukuCoreStatus.RUNNING else it.status,
                 binderCheckSummary = if (alive) {
-                    "Shizuku Binder LIVE (UID=$uid • API v$ver.$patch)"
+                    "Mozuku Core LIVE (UID=$uid • API v$ver.$patch)"
                 } else if (it.adbConnected) {
-                    "ADB TLS connected — waiting for UID-2000 Binder"
+                    "ADB TLS connected — booting Mozuku UID-2000 daemon"
                 } else {
-                    "Not started — pair or connect Wireless Debugging"
+                    "Standby — pair or connect Wireless Debugging"
                 },
             )
         }
     }
 
-    @Synchronized
+    /**
+     * Starts a foreground shortService so mDNS discovery and pairing notifications
+     * pop reliably in the background while user opens Developer Options (no floating window needed).
+     */
     fun startPairingWatcher(context: Context) {
+        val appContext = context.applicationContext
+        initShizukuListeners(appContext)
+        MozukuPairingService.start(appContext)
+    }
+
+    @Synchronized
+    internal fun ensureMdnsWatcherActive(context: Context) {
         val appContext = context.applicationContext
         initShizukuListeners(appContext)
         if (mdnsDiscovery == null) {
@@ -143,22 +156,16 @@ object MozukuServiceBridge {
         }
         mdnsDiscovery?.startDiscovery()
 
-        NotificationHelper.showPairingReadyNotification(
-            context = appContext,
-            title = "Mozuku Wireless Debugging Watcher",
-            body = "Go to Developer Options -> Wireless debugging -> Pair device with pairing code.",
-            port = null,
-        )
-
-        _snapshot.update {
-            it.copy(
-                status = MozukuCoreStatus.DISCOVERING_PAIRING,
-                statusLabel = "Watching Wireless Debugging",
-                detailMessage = "Scanning mDNS for _adb-tls-pairing._tcp & _adb-tls-connect._tcp...",
+        _snapshot.update { cur ->
+            val keepRunningStatus = cur.shizukuBinderActive || cur.status == MozukuCoreStatus.RUNNING
+            cur.copy(
+                status = if (keepRunningStatus) cur.status else MozukuCoreStatus.DISCOVERING_PAIRING,
+                statusLabel = if (keepRunningStatus) cur.statusLabel else "Watching Wireless Debugging",
+                detailMessage = "Background watcher active — open Developer Options -> Wireless debugging -> Pair with code.",
             )
         }
 
-        watcherJob?.cancel()
+        if (watcherJob?.isActive == true) return
         watcherJob = MozukuLogger.backgroundScope.launch {
             mdnsDiscovery?.state?.collect { mdns ->
                 val pairingPort = mdns.pairingPort
@@ -174,13 +181,14 @@ object MozukuServiceBridge {
 
                 when {
                     pairingPort != null -> {
-                        val body = "Pairing service found on ${mdns.pairingHost}:$pairingPort! Tap 'Enter Pairing Code' to pair as 'mozuku'."
+                        val host = mdns.pairingHost ?: "127.0.0.1"
+                        val body = "Pairing service found on $host:$pairingPort! Tap 'Enter Pairing Code' to pair as 'mozuku'."
                         _snapshot.update {
                             it.copy(
                                 status = MozukuCoreStatus.PAIRING_READY,
                                 statusLabel = "Pairing Service Found",
                                 detailMessage = body,
-                                pairingHost = mdns.pairingHost,
+                                pairingHost = host,
                                 pairingPort = pairingPort,
                             )
                         }
@@ -189,16 +197,19 @@ object MozukuServiceBridge {
                             title = "Pairing Found (Port $pairingPort)",
                             body = body,
                             port = pairingPort,
+                            host = host,
+                            alertOnce = false,
                         )
                     }
                     connectPort != null -> {
-                        val body = "Wireless Debugging active on ${mdns.connectHost}:$connectPort."
+                        val host = mdns.connectHost ?: "127.0.0.1"
+                        val body = "Wireless Debugging active on $host:$connectPort."
                         _snapshot.update {
                             it.copy(
-                                status = if (it.shizukuBinderActive) MozukuCoreStatus.RUNNING else MozukuCoreStatus.PAIRED_REDIRECTING,
-                                statusLabel = if (it.shizukuBinderActive) "Mozuku Active (UID ${it.shizukuServerUid})" else "ADB Port Detected",
+                                status = if (it.shizukuBinderActive) MozukuCoreStatus.RUNNING else MozukuCoreStatus.CONNECT_PORT_READY,
+                                statusLabel = if (it.shizukuBinderActive) "Mozuku Active (UID ${it.shizukuServerUid})" else "ADB Port Detected ($connectPort)",
                                 detailMessage = body,
-                                activeHost = mdns.connectHost,
+                                activeHost = host,
                                 activePort = connectPort,
                             )
                         }
@@ -206,20 +217,27 @@ object MozukuServiceBridge {
                 }
             }
         }
-        MozukuLog.i("ServiceBridge", "Started mDNS pairing watcher & notification")
+        MozukuLog.i("ServiceBridge", "Started background FGS mDNS pairing watcher & notification")
     }
 
     @Synchronized
-    fun stopPairingWatcher(context: Context) {
+    internal fun stopMdnsOnly() {
         watcherJob?.cancel()
         watcherJob = null
         mdnsDiscovery?.stopDiscovery()
         mdnsDiscovery = null
-        NotificationHelper.cancelAll(context.applicationContext)
+    }
+
+    @Synchronized
+    fun stopPairingWatcher(context: Context) {
+        val appContext = context.applicationContext
+        stopMdnsOnly()
+        MozukuPairingService.stop(appContext)
+        NotificationHelper.cancelAll(appContext)
         _snapshot.update {
             it.copy(
-                status = MozukuCoreStatus.STANDBY,
-                statusLabel = "Standby",
+                status = if (it.shizukuBinderActive) MozukuCoreStatus.RUNNING else MozukuCoreStatus.STANDBY,
+                statusLabel = if (it.shizukuBinderActive) "Mozuku Active (UID ${it.shizukuServerUid})" else "Standby",
                 detailMessage = "Pairing watcher stopped.",
             )
         }
@@ -241,12 +259,14 @@ object MozukuServiceBridge {
                 title = "Mozuku: Enter 6-digit pairing code",
                 body = err,
                 port = targetPort.takeIf { it > 0 },
+                host = targetHost,
+                alertOnce = false,
             )
             return
         }
 
         if (targetPort <= 0) {
-            val err = "No active Wireless Debugging pairing port detected yet. Open 'Pair device with pairing code' in Developer Options."
+            val err = "No active Wireless Debugging pairing port detected yet. Keep Developer Options -> 'Pair device with pairing code' open."
             MozukuLog.w("WirelessPairing", err)
             _snapshot.update { it.copy(detailMessage = err) }
             NotificationHelper.showPairingReadyNotification(appContext, "Open Pairing Code Dialog", err, null)
@@ -255,7 +275,7 @@ object MozukuServiceBridge {
 
         MozukuLog.i(
             "WirelessPairing",
-            "Executing real SPAKE2+TLS pairing at $targetHost:$targetPort (code len=${cleaned.length}) as 'mozuku'"
+            "Executing SPAKE2+TLS pairing at $targetHost:$targetPort (code len=${cleaned.length}) as 'mozuku'"
         )
         _snapshot.update {
             it.copy(
@@ -282,6 +302,8 @@ object MozukuServiceBridge {
                     title = "Pairing Failed — Retry Code",
                     body = msg,
                     port = targetPort,
+                    host = targetHost,
+                    alertOnce = false,
                 )
                 return@launch
             }
@@ -294,26 +316,34 @@ object MozukuServiceBridge {
                     lastPairingCode = cleaned,
                     status = MozukuCoreStatus.PAIRED_REDIRECTING,
                     statusLabel = "Paired as 'mozuku'",
-                    detailMessage = "$successMsg Starting UID-2000 Shizuku bridge...",
+                    detailMessage = "$successMsg Starting Mozuku UID-2000 engine...",
                 )
             }
 
-            // Give Android adbd a moment to update paired keys & bring up TLS connect service, then connect + launch UID 2000 server
-            delay(500)
+            // Let adbd commit keys & bring up TLS connect service, then connect + start UID-2000 server
+            delay(650)
             connectAndStartServerInternal(appContext)
+            MozukuPairingService.stop(appContext)
 
             val snapNow = _snapshot.value
             NotificationHelper.showRedirectToMozukuNotification(
                 appContext,
                 snapNow.detailMessage,
             )
-            delay(300)
-            val redirectIntent = Intent(appContext, MainActivity::class.java).apply {
-                action = MainActivity.ACTION_REDIRECT_READY
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+
+            val shouldAutoRedirect = runCatching {
+                MozukuPreferencesRepository(appContext).preferencesFlow.first().autoRedirectOnPair
+            }.getOrDefault(true)
+
+            if (shouldAutoRedirect) {
+                delay(250)
+                val redirectIntent = Intent(appContext, MainActivity::class.java).apply {
+                    action = MainActivity.ACTION_REDIRECT_READY
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                }
+                runCatching { appContext.startActivity(redirectIntent) }
+                    .onFailure { MozukuLog.w("WirelessPairing", "Background activity redirect via notification tap: ${it.message}") }
             }
-            runCatching { appContext.startActivity(redirectIntent) }
-                .onFailure { MozukuLog.w("WirelessPairing", "Background activity redirect pending notification tap: ${it.message}") }
         }
     }
 
@@ -348,7 +378,7 @@ object MozukuServiceBridge {
             _snapshot.update {
                 it.copy(
                     adbConnected = false,
-                    status = if (it.adbPaired) MozukuCoreStatus.PAIRED_REDIRECTING else MozukuCoreStatus.STANDBY,
+                    status = if (it.shizukuBinderActive) MozukuCoreStatus.RUNNING else MozukuCoreStatus.STANDBY,
                     statusLabel = if (it.adbPaired) "Paired ('mozuku') • Connect Needed" else "Standby",
                     detailMessage = "$err (Verify Wireless Debugging is ON & 'mozuku' appears in Paired devices).",
                 )
@@ -362,11 +392,15 @@ object MozukuServiceBridge {
         }.getOrDefault(emptySet())
 
         val launchResult = MozukuAdbEngine.startPrivilegedShizukuServer(appContext, authorizedPkgs)
-        val serverOut = launchResult.getOrElse { "Error starting UID-2000 server: ${it.message}" }
+        val serverOut = launchResult.getOrElse { "Error starting UID-2000 daemon: ${it.message}" }
 
-        // Allow MozukuPrivilegedServer ~1.1s to deliver BinderContainer into ShizukuProvider
-        delay(1100)
-        val alive = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
+        // Poll briefly for MozukuPrivilegedServer to deliver BinderContainer back to Mozuku
+        var alive = false
+        for (attempt in 1..6) {
+            delay(350)
+            alive = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
+            if (alive) break
+        }
         val uid = if (alive) runCatching { Shizuku.getUid() }.getOrDefault(-1) else -1
         val ver = if (alive) runCatching { Shizuku.getVersion() }.getOrDefault(-1) else -1
 
@@ -379,16 +413,16 @@ object MozukuServiceBridge {
                 shizukuApiVersion = ver,
                 lastServerOutput = serverOut,
                 status = MozukuCoreStatus.RUNNING,
-                statusLabel = if (alive) "Mozuku Active (UID $uid)" else "ADB Connected (Booting Server)",
+                statusLabel = if (alive) "Mozuku Active (UID $uid)" else "ADB Connected (Booting Daemon)",
                 detailMessage = if (alive) {
-                    "Paired as 'mozuku' & serving Shizuku API v$ver (UID=$uid) to ZArchiver & enabled apps."
+                    "Built-in UID-$uid core ACTIVE (API v$ver) — serving authorized apps without external Shizuku."
                 } else {
                     "ADB TLS connected! Server output: ${serverOut.lines().firstOrNull() ?: "starting..."}"
                 },
                 binderCheckSummary = if (alive) {
-                    "Shizuku Binder LIVE (UID=$uid • API v$ver)"
+                    "Mozuku Core LIVE (UID=$uid • API v$ver)"
                 } else {
-                    "ADB TLS connected — tap Start / Refresh to re-check Binder"
+                    "ADB TLS connected — tap Refresh to verify UID-2000 Core"
                 },
             )
         }
@@ -405,7 +439,7 @@ object MozukuServiceBridge {
 }
 
 object NotificationHelper {
-    const val CHANNEL_PAIRING = "mozuku_pairing_channel"
+    const val CHANNEL_PAIRING = "mozuku_pairing_alerts_v2"
     const val NOTIF_ID_PAIRING = 2001
     const val NOTIF_ID_REDIRECT = 2002
     const val KEY_PAIRING_CODE_REPLY = "key_pairing_code_reply"
@@ -413,14 +447,17 @@ object NotificationHelper {
     fun ensureChannels(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val pairingChannel = NotificationChannel(
-                CHANNEL_PAIRING,
-                context.getString(R.string.notif_channel_pairing_name),
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = context.getString(R.string.notif_channel_pairing_desc)
+            if (nm.getNotificationChannel(CHANNEL_PAIRING) == null) {
+                val pairingChannel = NotificationChannel(
+                    CHANNEL_PAIRING,
+                    context.getString(R.string.notif_channel_pairing_name),
+                    NotificationManager.IMPORTANCE_HIGH,
+                ).apply {
+                    description = context.getString(R.string.notif_channel_pairing_desc)
+                    enableVibration(true)
+                }
+                nm.createNotificationChannel(pairingChannel)
             }
-            nm.createNotificationChannel(pairingChannel)
         }
     }
 
@@ -429,6 +466,8 @@ object NotificationHelper {
         title: String,
         body: String,
         port: Int?,
+        host: String? = null,
+        alertOnce: Boolean = true,
     ): Notification {
         ensureChannels(context)
 
@@ -450,6 +489,7 @@ object NotificationHelper {
         val replyIntent = Intent(context, PairingReplyReceiver::class.java).apply {
             action = PairingReplyReceiver.ACTION_SUBMIT_PAIRING_CODE
             if (port != null) putExtra(PairingReplyReceiver.EXTRA_PORT, port)
+            if (!host.isNullOrBlank()) putExtra(PairingReplyReceiver.EXTRA_HOST, host)
         }
         val replyFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
@@ -464,10 +504,19 @@ object NotificationHelper {
             replyPendingIntent,
         ).addRemoteInput(remoteInput).build()
 
-        val returnAction = NotificationCompat.Action.Builder(
-            android.R.drawable.ic_menu_revert,
-            "Open Mozuku",
-            openPendingIntent,
+        val stopIntent = Intent(context, MozukuPairingService::class.java).apply {
+            action = MozukuPairingService.ACTION_STOP
+        }
+        val stopPendingIntent = PendingIntent.getService(
+            context,
+            103,
+            stopIntent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val stopAction = NotificationCompat.Action.Builder(
+            android.R.drawable.ic_menu_close_clear_cancel,
+            "Stop",
+            stopPendingIntent,
         ).build()
 
         return NotificationCompat.Builder(context, CHANNEL_PAIRING)
@@ -476,15 +525,26 @@ object NotificationHelper {
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setOngoing(true)
+            .setOnlyAlertOnce(alertOnce)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(openPendingIntent)
             .addAction(replyAction)
-            .addAction(returnAction)
+            .addAction(stopAction)
             .build()
     }
 
-    fun showPairingReadyNotification(context: Context, title: String, body: String, port: Int?) {
+    fun showPairingReadyNotification(
+        context: Context,
+        title: String,
+        body: String,
+        port: Int?,
+        host: String? = null,
+        alertOnce: Boolean = true,
+    ) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val notification = buildPairingNotification(context, title, body, port)
+        val notification = buildPairingNotification(context, title, body, port, host, alertOnce)
         runCatching { nm.notify(NOTIF_ID_PAIRING, notification) }
             .onFailure { MozukuLog.recordSilentError("NotificationHelper", "notify(pairing)", it) }
     }
@@ -503,7 +563,7 @@ object NotificationHelper {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_PAIRING)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Mozuku Ready — Paired as 'mozuku'")
+            .setContentTitle("Mozuku Active — Paired as 'mozuku'")
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -516,6 +576,11 @@ object NotificationHelper {
             nm.cancel(NOTIF_ID_PAIRING)
             nm.notify(NOTIF_ID_REDIRECT, notification)
         }.onFailure { MozukuLog.recordSilentError("NotificationHelper", "notify(redirect)", it) }
+    }
+
+    fun cancelPairingNotification(context: Context) {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        runCatching { nm.cancel(NOTIF_ID_PAIRING) }
     }
 
     fun cancelAll(context: Context) {
@@ -533,12 +598,19 @@ class PairingReplyReceiver : BroadcastReceiver() {
         val bundle = RemoteInput.getResultsFromIntent(intent)
         val code = bundle?.getCharSequence(NotificationHelper.KEY_PAIRING_CODE_REPLY)?.toString().orEmpty()
         val port = intent.getIntExtra(EXTRA_PORT, 0).takeIf { it > 0 }
-        MozukuLog.i("PairingReplyReceiver", "Received inline notification reply (port=$port)")
-        MozukuServiceBridge.submitPairingCode(context.applicationContext, code, portOverride = port)
+        val host = intent.getStringExtra(EXTRA_HOST)
+        MozukuLog.i("PairingReplyReceiver", "Received inline notification reply (host=$host port=$port)")
+        MozukuServiceBridge.submitPairingCode(
+            context = context.applicationContext,
+            code = code,
+            hostOverride = host,
+            portOverride = port,
+        )
     }
 
     companion object {
         const val ACTION_SUBMIT_PAIRING_CODE = "com.example.mozuku.ACTION_SUBMIT_PAIRING_CODE"
         const val EXTRA_PORT = "extra_port"
+        const val EXTRA_HOST = "extra_host"
     }
 }

@@ -50,23 +50,38 @@ class PackageRepository(private val context: Context) {
             val label = runCatching { info.loadLabel(pm).toString() }.getOrDefault(pkg)
             val icon = runCatching { info.loadIcon(pm) }.getOrNull()
             val pkgInfo = runCatching {
+                val flags = (PackageManager.GET_PROVIDERS or
+                    PackageManager.GET_META_DATA or
+                    PackageManager.GET_PERMISSIONS)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    pm.getPackageInfo(pkg, PackageManager.PackageInfoFlags.of(0L))
+                    pm.getPackageInfo(pkg, PackageManager.PackageInfoFlags.of(flags.toLong()))
                 } else {
                     @Suppress("DEPRECATION")
-                    pm.getPackageInfo(pkg, 0)
+                    pm.getPackageInfo(pkg, flags)
                 }
             }.getOrNull()
             val version = pkgInfo?.versionName ?: "1.0"
             val isSys = ((info.activityInfo?.applicationInfo?.flags ?: 0) and
                 android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
             val shizukuProvider = runCatching {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val directResolve = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     pm.resolveContentProvider("$pkg.shizuku", PackageManager.ComponentInfoFlags.of(0L)) != null
                 } else {
                     @Suppress("DEPRECATION")
                     pm.resolveContentProvider("$pkg.shizuku", 0) != null
                 }
+                val hasDeclaredProvider = pkgInfo?.providers?.any { p ->
+                    (p.authority?.endsWith(".shizuku") == true) ||
+                        p.name == "rikka.shizuku.ShizukuProvider"
+                } == true
+                val hasPermission = pkgInfo?.requestedPermissions?.contains(
+                    "moe.shizuku.manager.permission.API_V23"
+                ) == true
+                val hasV3Meta = pkgInfo?.applicationInfo?.metaData?.getBoolean(
+                    "moe.shizuku.client.V3_SUPPORT",
+                    false,
+                ) == true
+                directResolve || hasDeclaredProvider || hasPermission || hasV3Meta
             }.getOrDefault(false)
 
             InstalledAppItem(
@@ -113,9 +128,9 @@ object DiagnosticRunner {
                     val uid = runCatching { Shizuku.getUid() }.getOrDefault(-1)
                     val ver = runCatching { Shizuku.getVersion() }.getOrDefault(-1)
                     val se = runCatching { Shizuku.getSELinuxContext() }.getOrDefault("?")
-                    "IShizukuService ACTIVE • ping=true • uid=$uid • api=v$ver • selinux=$se"
+                    "Mozuku Built-in Core ACTIVE • ping=true • uid=$uid • api=v$ver • selinux=$se"
                 } else {
-                    "IShizukuService NOT ACTIVE (ping=false). Pair 'mozuku' & tap Start Mozuku."
+                    "Mozuku Built-in Core STANDBY (ping=false). Pair 'mozuku' & tap Start Mozuku."
                 }
             }
             cmd.startsWith("shell ") -> {

@@ -58,6 +58,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -243,7 +244,14 @@ private fun MozukuAppRoot(viewModel: MozukuViewModel) {
                                             showCrashBadge = dest.tab == MozukuTab.DEBUG && hasPreviousCrash,
                                         )
                                     },
-                                    label = { Text(dest.tab.label) },
+                                    label = {
+                                        Text(
+                                            text = dest.tab.label,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    },
                                 )
                             }
                         }
@@ -280,7 +288,14 @@ private fun MozukuAppRoot(viewModel: MozukuViewModel) {
                                                 showCrashBadge = dest.tab == MozukuTab.DEBUG && hasPreviousCrash,
                                             )
                                         },
-                                        label = { Text(dest.tab.label) },
+                                        label = {
+                                            Text(
+                                                text = dest.tab.label,
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        },
                                     )
                                 }
                             }

@@ -138,12 +138,13 @@ jobs:
             "**Made by \`secrettoplatatito-wq\` / \`Yuangames77\`**" \
             "" \
             "- Signed non-debuggable Release APK targeting **Android 17** & **Honor MagicOS 11**" \
-            "- Animated Intro, Username & Birthday onboarding + 3-step pre-access setup gate" \
+            "- Built-in UID-2000 Core Engine with Android 17 `deviceId` & `IPermissionManager` support" \
+            "- Persistent foreground pairing watcher (`shortService`) + filtered Error-Only log export" \
             "- Material 3 Expressive UI, Orion Store-inspired motion, 14 palettes & 4 surface themes" \
-            "- Crash-proof Background Debug & Rolling \`.log\` / \`.txt\` Export System" \
             > release-notes.md
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" dist-apks/*.apk --clobber
+            gh release edit "$RELEASE_TAG" --latest --notes-file release-notes.md
           else
             gh release create "$RELEASE_TAG" dist-apks/*.apk \
               --target "$GITHUB_SHA" \
@@ -151,3 +152,4 @@ jobs:
               --notes-file release-notes.md \
               --latest
           fi
+          gh workflow run sync-socials.yml --ref "${GITHUB_REF_NAME:-main}" || true

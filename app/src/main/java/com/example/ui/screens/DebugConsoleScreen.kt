@@ -57,8 +57,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.debug.LogEntry
+import com.example.debug.LogExportScope
 import com.example.debug.LogLevel
 import com.example.debug.MozukuLog
 import com.example.ui.MozukuUiState
@@ -66,7 +68,6 @@ import com.example.ui.MozukuViewModel
 import com.example.ui.components.ExpressiveScrollToTopFab
 import com.example.ui.components.ExpressiveSpringCard
 import kotlinx.coroutines.launch
-import java.io.FileInputStream
 import java.text.DecimalFormat
 
 @Composable
@@ -86,22 +87,28 @@ fun DebugConsoleScreen(
         derivedStateOf { listState.firstVisibleItemIndex > 3 }
     }
 
-    // SAF Document creator so user can also directly download a .txt log copy to Downloads
+    val allEntries by viewModel.logs.collectAsStateWithLifecycle()
+    val matchingExportCount = remember(
+        allEntries,
+        uiState.logExportScope,
+        uiState.selectedLogFilter,
+        uiState.logSearchQuery,
+    ) {
+        allEntries.count {
+            uiState.logExportScope.matches(
+                entry = it,
+                levelFilter = uiState.selectedLogFilter,
+                searchQuery = uiState.logSearchQuery,
+            )
+        }
+    }
+
+    // SAF Document creator so user can directly download a scoped .txt log copy to Downloads
     val saveTxtLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/plain"),
     ) { uri ->
         if (uri != null) {
-            runCatching {
-                val exported = MozukuLog.exportLogFile("txt")
-                if (exported != null) {
-                    context.contentResolver.openOutputStream(uri)?.use { out ->
-                        FileInputStream(exported).use { input -> input.copyTo(out) }
-                    }
-                    MozukuLog.i("LogExport", "Saved log file via SAF: $uri")
-                }
-            }.onFailure {
-                MozukuLog.recordSilentError("LogExport", "SAF save .txt", it)
-            }
+            viewModel.saveFilteredLogToUri(uri, "txt")
         }
     }
 
@@ -151,54 +158,102 @@ fun DebugConsoleScreen(
                 }
             }
 
-            // Export Row: Share .log (FileProvider ACTION_SEND) + Download .txt
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            // Download-Only Scope Selector + Export Actions
+            ExpressiveSpringCard(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
-                Button(
-                    onClick = {
-                        viewModel.buildShareLogIntent("log")?.let { shareIntent ->
-                            val chooser = Intent.createChooser(
-                                shareIntent,
-                                context.getString(R.string.debug_log_share_title),
+                Column(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "Download Only Mode",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = "$matchingExportCount entries in scope",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        LogExportScope.entries.forEach { scope ->
+                            FilterChip(
+                                selected = uiState.logExportScope == scope,
+                                onClick = { viewModel.setLogExportScope(scope) },
+                                label = { Text(scope.chipLabel) },
+                                modifier = Modifier.testTag("export_scope_${scope.fileSuffix}"),
                             )
-                            context.startActivity(chooser)
                         }
-                    },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
-                        .testTag("share_log_button"),
-                    shape = RoundedCornerShape(16.dp),
-                ) {
-                    Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Download / Share Log")
-                }
+                    }
 
-                FilledTonalButton(
-                    onClick = {
-                        saveTxtLauncher.launch("mozuku_debug_log.txt")
-                    },
-                    modifier = Modifier
-                        .height(48.dp)
-                        .testTag("save_txt_log_button"),
-                    shape = RoundedCornerShape(16.dp),
-                ) {
-                    Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(".TXT")
-                }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        val actionLabel = if (uiState.logExportScope == LogExportScope.ALL) {
+                            "Share All"
+                        } else {
+                            "Share ${uiState.logExportScope.chipLabel}"
+                        }
+                        Button(
+                            onClick = {
+                                viewModel.buildShareLogIntent("log")?.let { shareIntent ->
+                                    val chooser = Intent.createChooser(
+                                        shareIntent,
+                                        context.getString(R.string.debug_log_share_title),
+                                    )
+                                    context.startActivity(chooser)
+                                }
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("share_log_button"),
+                            shape = RoundedCornerShape(16.dp),
+                        ) {
+                            Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(actionLabel, maxLines = 1)
+                        }
 
-                OutlinedButton(
-                    onClick = { viewModel.clearAllLogs() },
-                    modifier = Modifier
-                        .height(48.dp)
-                        .testTag("clear_logs_text_button"),
-                    shape = RoundedCornerShape(16.dp),
-                ) {
-                    Text("Clear")
+                        FilledTonalButton(
+                            onClick = {
+                                val fileName = "mozuku_${uiState.logExportScope.fileSuffix}.txt"
+                                saveTxtLauncher.launch(fileName)
+                            },
+                            modifier = Modifier
+                                .height(48.dp)
+                                .testTag("save_txt_log_button"),
+                            shape = RoundedCornerShape(16.dp),
+                        ) {
+                            Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Save .TXT")
+                        }
+
+                        OutlinedButton(
+                            onClick = { viewModel.clearAllLogs() },
+                            modifier = Modifier
+                                .height(48.dp)
+                                .testTag("clear_logs_text_button"),
+                            shape = RoundedCornerShape(16.dp),
+                        ) {
+                            Text("Clear")
+                        }
+                    }
                 }
             }
 

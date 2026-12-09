@@ -40,5 +40,14 @@
     "releasesUrl": "https://github.com/secretoplatatito-wq/Mozuku/releases/latest",
     "packageId": "com.aistudio.mozuku.k7m9xp",
     "license": "Apache-2.0"
+  },
+  "latestRelease": {
+    "tag": "Latest",
+    "name": "Mozuku Latest Release",
+    "apkName": "",
+    "apkUrl": "https://github.com/secretoplatatito-wq/Mozuku/releases/latest",
+    "apkSize": "",
+    "releaseUrl": "https://github.com/secretoplatatito-wq/Mozuku/releases/latest",
+    "publishedAt": ""
   }
 }

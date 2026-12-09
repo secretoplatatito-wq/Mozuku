@@ -108,12 +108,18 @@ object MozukuPrivilegedServer {
     ) {
         if (am == null || pm == null) return
         val shizukuProviders = FrameworkCompat.queryShizukuProviders(pm)
-        if (shizukuProviders.isEmpty()) return
+        val providerByPkg = LinkedHashMap<String, String>()
+        shizukuProviders.forEach { info ->
+            val pkg = info.packageName
+            val auth = info.authority
+            if (!pkg.isNullOrBlank() && !auth.isNullOrBlank()) {
+                providerByPkg[pkg] = auth
+            }
+        }
+        // Always include Mozuku's built-in provider authority even if OEM PackageManager throttles queryContentProviders
+        providerByPkg.putIfAbsent(mozukuPackageName, "$mozukuPackageName.shizuku")
 
-        val providerByPkg = shizukuProviders.associateBy { it.packageName }
         val running = FrameworkCompat.getRunningAppProcesses(am)
-
-        // Always prioritize Mozuku itself if alive
         val activePkgs = LinkedHashSet<Pair<Int, String>>()
         for (proc in running) {
             val pid = proc.pid
@@ -125,7 +131,7 @@ object MozukuPrivilegedServer {
             }
         }
 
-        // Prune dead PIDs periodically so relaunched apps get fresh binder
+        // Prune cache periodically so restarted/relaunched apps receive fresh binders
         if (deliveredPids.size > 256) {
             deliveredPids.clear()
         }
@@ -133,11 +139,11 @@ object MozukuPrivilegedServer {
         for ((pid, pkg) in activePkgs) {
             val key = "$pid:$pkg"
             if (deliveredPids.contains(key)) continue
-            val providerInfo = providerByPkg[pkg] ?: continue
-            val ok = sendBinderToClient(am, providerInfo.authority, serviceBinder)
+            val authority = providerByPkg[pkg] ?: continue
+            val ok = sendBinderToClient(am, authority, serviceBinder)
             if (ok) {
                 deliveredPids.add(key)
-                println("[MOZUKU_SERVER] Delivered IShizukuService Binder -> $pkg ($pid) via ${providerInfo.authority}")
+                println("[MOZUKU_SERVER] Delivered Mozuku Core Binder -> $pkg ($pid) via $authority")
                 System.out.flush()
             }
         }
@@ -735,24 +741,76 @@ internal object FrameworkCompat {
 
     fun getApkPath(pm: Any, packageName: String): String? {
         return runCatching {
-            val method = pm.javaClass.methods.firstOrNull {
+            val methods3 = pm.javaClass.methods.filter {
                 it.name == "getApplicationInfo" && it.parameterTypes.size == 3
-            } ?: return@runCatching null
-            val arg1 = if (method.parameterTypes[1] == Long::class.javaPrimitiveType) 0L else 0
-            val info = method.invoke(pm, packageName, arg1, 0) as? android.content.pm.ApplicationInfo
-            info?.sourceDir
+            }
+            for (method in methods3) {
+                val arg1: Any = if (method.parameterTypes[1] == Long::class.javaPrimitiveType) 0L else 0
+                val info = runCatching {
+                    method.invoke(pm, packageName, arg1, 0) as? android.content.pm.ApplicationInfo
+                }.getOrNull()
+                if (info?.sourceDir != null) return@runCatching info.sourceDir
+            }
+            // Android 17 (API 37+) adds deviceId: Int at index 3
+            val methods4 = pm.javaClass.methods.filter {
+                it.name == "getApplicationInfo" && it.parameterTypes.size == 4
+            }
+            for (method in methods4) {
+                val arg1: Any = if (method.parameterTypes[1] == Long::class.javaPrimitiveType) 0L else 0
+                val info = runCatching {
+                    method.invoke(pm, packageName, arg1, 0, 0) as? android.content.pm.ApplicationInfo
+                }.getOrNull()
+                if (info?.sourceDir != null) return@runCatching info.sourceDir
+            }
+            null
         }.getOrNull()
     }
 
     fun checkShellPermission(pm: Any, permission: String): Int {
-        return runCatching {
+        // 1. Try IPackageManager.checkPermission(String, String, int userId)
+        val pmResult = runCatching {
             pm.javaClass.getMethod(
                 "checkPermission",
                 String::class.java,
                 String::class.java,
                 Int::class.javaPrimitiveType,
             ).invoke(pm, permission, "com.android.shell", 0) as? Int
-                ?: PackageManager.PERMISSION_DENIED
+        }.getOrNull()
+        if (pmResult != null) return pmResult
+
+        // 2. Try Android 17 4-arg checkPermission(String, String, int deviceId, int userId)
+        val pmResult4 = runCatching {
+            pm.javaClass.getMethod(
+                "checkPermission",
+                String::class.java,
+                String::class.java,
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+            ).invoke(pm, permission, "com.android.shell", 0, 0) as? Int
+        }.getOrNull()
+        if (pmResult4 != null) return pmResult4
+
+        // 3. Android 14–17 IPermissionManager ("permissionmgr") fallback
+        return runCatching {
+            val sm = Class.forName("android.os.ServiceManager")
+            val binder = sm.getMethod("getService", String::class.java).invoke(null, "permissionmgr") as? IBinder
+                ?: return@runCatching PackageManager.PERMISSION_DENIED
+            val stub = Class.forName("android.permission.IPermissionManager\$Stub")
+            val permMgr = stub.getMethod("asInterface", IBinder::class.java).invoke(null, binder)
+                ?: return@runCatching PackageManager.PERMISSION_DENIED
+            val check4 = permMgr.javaClass.methods.firstOrNull {
+                it.name == "checkPermission" && it.parameterTypes.size == 4
+            }
+            if (check4 != null) {
+                (check4.invoke(permMgr, permission, "com.android.shell", "default:0", 0) as? Int)
+                    ?: PackageManager.PERMISSION_DENIED
+            } else {
+                val check3 = permMgr.javaClass.methods.firstOrNull {
+                    it.name == "checkPermission" && it.parameterTypes.size == 3
+                }
+                (check3?.invoke(permMgr, permission, "com.android.shell", 0) as? Int)
+                    ?: PackageManager.PERMISSION_DENIED
+            }
         }.getOrDefault(PackageManager.PERMISSION_DENIED)
     }
 
@@ -774,33 +832,95 @@ internal object FrameworkCompat {
         return emptyList<Any>()
     }
 
-    fun queryShizukuProviders(pm: Any): List<ProviderInfo> {
+    fun getUserIds(): List<Int> {
         return runCatching {
+            val sm = Class.forName("android.os.ServiceManager")
+            val binder = sm.getMethod("getService", String::class.java).invoke(null, "user") as? IBinder
+                ?: return@runCatching listOf(0)
+            val stub = Class.forName("android.os.IUserManager\$Stub")
+            val um = stub.getMethod("asInterface", IBinder::class.java).invoke(null, binder)
+                ?: return@runCatching listOf(0)
+            val method = um.javaClass.methods.firstOrNull {
+                it.name == "getUsers" && (it.parameterTypes.size == 1 || it.parameterTypes.size == 3)
+            } ?: return@runCatching listOf(0)
+            val rawUsers = if (method.parameterTypes.size == 3) {
+                method.invoke(um, true, true, true)
+            } else {
+                method.invoke(um, true)
+            }
+            val list = extractCompatList(rawUsers)
+            val ids = list.mapNotNull { u ->
+                runCatching { u?.javaClass?.getField("id")?.getInt(u) }.getOrNull()
+            }
+            if (ids.isEmpty()) listOf(0) else ids
+        }.getOrDefault(listOf(0))
+    }
+
+    fun queryShizukuProviders(pm: Any): List<ProviderInfo> {
+        val discovered = LinkedHashMap<String, ProviderInfo>()
+        fun collectProvider(info: ProviderInfo) {
+            val auth = info.authority ?: ""
+            val v3Meta = info.metaData?.getBoolean("moe.shizuku.client.V3_SUPPORT", false) == true
+            if (auth.endsWith(".shizuku") || info.name == "rikka.shizuku.ShizukuProvider" || v3Meta) {
+                val key = "${info.packageName}:$auth"
+                discovered.putIfAbsent(key, info)
+            }
+        }
+
+        // Strategy 1: IPackageManager.queryContentProviders across candidate signatures & users
+        runCatching {
             val candidates = pm.javaClass.methods.filter {
-                it.name == "queryContentProviders" && it.parameterTypes.size in 3..4
+                it.name == "queryContentProviders" && it.parameterTypes.size in 3..5
             }
-            for (method in candidates) {
-                val params = method.parameterTypes
-                val args = arrayOfNulls<Any?>(params.size)
-                for (i in params.indices) {
-                    args[i] = when {
-                        params[i] == String::class.java -> null
-                        params[i] == Int::class.javaPrimitiveType -> 0
-                        params[i] == Long::class.javaPrimitiveType -> 0L
-                        else -> null
+            val userIds = getUserIds()
+            for (uid in userIds) {
+                for (method in candidates) {
+                    val params = method.parameterTypes
+                    val args = arrayOfNulls<Any?>(params.size)
+                    for (i in params.indices) {
+                        args[i] = when {
+                            params[i] == String::class.java -> null
+                            params[i] == Int::class.javaPrimitiveType ->
+                                if (i == params.lastIndex || i == 2) uid else 0
+                            params[i] == Long::class.javaPrimitiveType -> PackageManager.GET_META_DATA.toLong()
+                            else -> null
+                        }
                     }
-                }
-                val slice = runCatching { method.invoke(pm, *args) }.getOrNull() ?: continue
-                val list = extractCompatList(slice).filterIsInstance<ProviderInfo>()
-                if (list.isNotEmpty()) {
-                    return@runCatching list.filter { info ->
-                        val auth = info.authority ?: ""
-                        auth.endsWith(".shizuku") || info.name == "rikka.shizuku.ShizukuProvider"
-                    }
+                    val slice = runCatching { method.invoke(pm, *args) }.getOrNull() ?: continue
+                    val list = extractCompatList(slice).filterIsInstance<ProviderInfo>()
+                    list.forEach(::collectProvider)
                 }
             }
-            emptyList()
-        }.getOrDefault(emptyList())
+        }
+
+        // Strategy 2: Fallback via getInstalledPackages(GET_PROVIDERS | GET_META_DATA) for Android 17 / OEM throttling
+        if (discovered.isEmpty()) {
+            runCatching {
+                val flags = (PackageManager.GET_PROVIDERS or PackageManager.GET_META_DATA).toLong()
+                val methods = pm.javaClass.methods.filter {
+                    it.name == "getInstalledPackages" && it.parameterTypes.size in 2..3
+                }
+                for (method in methods) {
+                    val params = method.parameterTypes
+                    val args = arrayOfNulls<Any?>(params.size)
+                    for (i in params.indices) {
+                        args[i] = when {
+                            params[i] == Long::class.javaPrimitiveType -> flags
+                            params[i] == Int::class.javaPrimitiveType -> if (i == 0) flags.toInt() else 0
+                            else -> 0
+                        }
+                    }
+                    val slice = runCatching { method.invoke(pm, *args) }.getOrNull() ?: continue
+                    val pkgInfos = extractCompatList(slice).filterIsInstance<android.content.pm.PackageInfo>()
+                    for (pkgInfo in pkgInfos) {
+                        pkgInfo.providers?.forEach(::collectProvider)
+                    }
+                    if (discovered.isNotEmpty()) break
+                }
+            }
+        }
+
+        return discovered.values.toList()
     }
 
     fun startActivityAsShell(am: Any, intent: Intent) {

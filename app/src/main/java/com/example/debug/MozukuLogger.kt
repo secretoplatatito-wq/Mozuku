@@ -81,6 +81,14 @@ object MozukuLog {
     fun exportLogFile(extension: String = "log"): File? =
         storage?.exportLogFile(extension)
 
+    fun exportFilteredLogFile(
+        scope: LogExportScope,
+        extension: String = "log",
+        levelFilter: LogLevel? = null,
+        searchQuery: String = "",
+    ): RollingLogStorage.FilteredExportResult? =
+        storage?.exportFilteredLogFile(scope, extension, levelFilter, searchQuery)
+
     fun clearLogs() {
         storage?.clearAllLogs()
         i("MozukuLog", "Logs cleared by user.")

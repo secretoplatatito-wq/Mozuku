@@ -287,21 +287,21 @@ fun HomeDashboardScreen(
                             },
                         )
                         DualToneBadge(
-                            label = "SHIZUKU",
+                            label = "MOZUKU CORE",
                             value = if (isBinderLive) {
-                                "UID=${service.shizukuServerUid} • v${service.shizukuApiVersion}"
+                                "UID=${service.shizukuServerUid} • API v${service.shizukuApiVersion}"
                             } else {
-                                "Binder Offline"
+                                "Built-in Engine Standby"
                             },
                             valueBackground = if (isBinderLive) {
                                 MaterialTheme.colorScheme.primary
                             } else {
-                                MaterialTheme.colorScheme.errorContainer
+                                MaterialTheme.colorScheme.surfaceVariant
                             },
                             valueContentColor = if (isBinderLive) {
                                 MaterialTheme.colorScheme.onPrimary
                             } else {
-                                MaterialTheme.colorScheme.onErrorContainer
+                                MaterialTheme.colorScheme.onSurfaceVariant
                             },
                         )
                         if (uiState.birthdayMillis > 0L) {
@@ -601,6 +601,11 @@ fun HomeDashboardScreen(
                                             "battery_settings" -> runCatching { context.startActivity(viewModel.openBatteryOptimizationSettings()) }
                                             "notif_settings" -> runCatching { context.startActivity(viewModel.openAppNotificationSettings()) }
                                             "start_root" -> viewModel.startViaRoot()
+                                            "copy_adb_cmd" -> {
+                                                val cmd = viewModel.buildUsbAdbShellCommand()
+                                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                                cm.setPrimaryClip(ClipData.newPlainText("Mozuku ADB Start Command", cmd))
+                                            }
                                             else -> viewModel.refreshBinderStatus()
                                         }
                                     },

@@ -60,6 +60,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -341,9 +342,20 @@ private fun ProfileGateStep(
     onBack: () -> Unit,
     onSaveAndContinue: (String, Long) -> Unit,
 ) {
-    var username by remember(initialUsername) { mutableStateOf(initialUsername) }
-    var birthdayMillis by remember(initialBirthdayMillis) { mutableLongStateOf(initialBirthdayMillis) }
+    var username by rememberSaveable { mutableStateOf(initialUsername) }
+    var birthdayMillis by rememberSaveable { mutableLongStateOf(initialBirthdayMillis) }
     var showDatePicker by remember { mutableStateOf(false) }
+
+    LaunchedEffect(initialUsername) {
+        if (username.isBlank() && initialUsername.isNotBlank()) {
+            username = initialUsername
+        }
+    }
+    LaunchedEffect(initialBirthdayMillis) {
+        if (birthdayMillis == 0L && initialBirthdayMillis > 0L) {
+            birthdayMillis = initialBirthdayMillis
+        }
+    }
 
     val formattedBirthday = remember(birthdayMillis) {
         formatBirthday(birthdayMillis)

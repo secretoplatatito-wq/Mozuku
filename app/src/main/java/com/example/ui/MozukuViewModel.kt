@@ -16,6 +16,7 @@ import com.example.data.SurfaceMode
 import com.example.debug.DeviceEnvironmentInspector
 import com.example.debug.DeviceEnvironmentSnapshot
 import com.example.debug.LogEntry
+import com.example.debug.LogExportScope
 import com.example.debug.LogLevel
 import com.example.debug.MozukuLog
 import com.example.security.DeveloperVault
@@ -98,6 +99,7 @@ data class MozukuUiState(
     val appsSectionTab: AppsSectionTab = AppsSectionTab.MY_APPS,
     val selectedLogFilter: LogLevel? = null,
     val logSearchQuery: String = "",
+    val logExportScope: LogExportScope = LogExportScope.ALL,
     val autoScrollLogs: Boolean = true,
     val lastCommandOutput: String = "Ready. Try: env, adb, shizuku, binder, appinfo, memory, selftest, sfx, vault, help",
     val lastAppRunOutput: String = "Tap any system screen or installed app below to test-launch with live logging.",
@@ -206,8 +208,6 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             MozukuServiceBridge.snapshot.collect { svc ->
                 _uiState.update { current ->
-                    val autoReady = svc.status == MozukuCoreStatus.PAIRED_REDIRECTING ||
-                        svc.status == MozukuCoreStatus.RUNNING
                     val doctor = MozukuServiceDoctor.runDiagnosis(
                         appContext,
                         current.env,
@@ -217,8 +217,6 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
                     current.copy(
                         service = svc,
                         doctorChecks = doctor,
-                        activeTab = if (svc.status == MozukuCoreStatus.PAIRED_REDIRECTING) MozukuTab.HOME else current.activeTab,
-                        onboardingCompleted = current.onboardingCompleted || autoReady,
                     )
                 }
             }
@@ -631,6 +629,12 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(logSearchQuery = query) }
     }
 
+    fun setLogExportScope(scope: LogExportScope) {
+        MozukuSfxEngine.play(UiSfxPreset.SPRING_SNAP)
+        _uiState.update { it.copy(logExportScope = scope) }
+        MozukuLog.d("LogExport", "Download Only scope -> ${scope.name}")
+    }
+
     fun toggleAutoScrollLogs(enabled: Boolean) {
         _uiState.update { it.copy(autoScrollLogs = enabled) }
     }
@@ -669,27 +673,71 @@ class MozukuViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun buildShareLogIntent(extension: String = "log"): Intent? {
-        val exportedFile = MozukuLog.exportLogFile(extension) ?: return null
+        val s = _uiState.value
+        val result = MozukuLog.exportFilteredLogFile(
+            scope = s.logExportScope,
+            extension = extension,
+            levelFilter = s.selectedLogFilter,
+            searchQuery = s.logSearchQuery,
+        ) ?: return null
+        val exportedFile = result.file
         return runCatching {
             val uri: Uri = FileProvider.getUriForFile(
                 appContext,
                 "${appContext.packageName}.fileprovider",
                 exportedFile,
             )
-            MozukuLog.i("LogExport", "Sharing log file ${exportedFile.name} (${exportedFile.length()} bytes)")
+            MozukuLog.i(
+                "LogExport",
+                "Sharing ${result.scope.label} (${result.matchedEntries} entries, ${exportedFile.name}, ${exportedFile.length()} bytes)"
+            )
+            _uiState.update {
+                it.copy(
+                    toastMessage = "Prepared ${result.matchedEntries} ${result.scope.label} entries (${exportedFile.name})"
+                )
+            }
             Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, "Mozuku Debug Log (${exportedFile.name})")
+                putExtra(Intent.EXTRA_SUBJECT, "Mozuku ${result.scope.label} (${exportedFile.name})")
                 putExtra(
                     Intent.EXTRA_TEXT,
-                    "Mozuku diagnostic log attached. Made by secrettoplatatito-wq / Yuangames77."
+                    "Mozuku diagnostic export [${result.scope.label}, ${result.matchedEntries} entries]. Made by secrettoplatatito-wq / Yuangames77."
                 )
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
         }.onFailure {
             MozukuLog.recordSilentError("LogExport", "FileProvider.getUriForFile", it)
         }.getOrNull()
+    }
+
+    fun saveFilteredLogToUri(uri: Uri, extension: String = "txt") {
+        val s = _uiState.value
+        runCatching {
+            val result = MozukuLog.exportFilteredLogFile(
+                scope = s.logExportScope,
+                extension = extension,
+                levelFilter = s.selectedLogFilter,
+                searchQuery = s.logSearchQuery,
+            ) ?: error("Logger storage unavailable")
+            appContext.contentResolver.openOutputStream(uri)?.use { out ->
+                result.file.inputStream().use { input -> input.copyTo(out) }
+            }
+            MozukuLog.i(
+                "LogExport",
+                "Saved ${result.scope.label} (${result.matchedEntries} entries) via SAF: $uri"
+            )
+            _uiState.update {
+                it.copy(
+                    toastMessage = "Saved ${result.matchedEntries} ${result.scope.label} entries to .TXT"
+                )
+            }
+        }.onFailure {
+            MozukuLog.recordSilentError("LogExport", "SAF save .txt", it)
+            _uiState.update { state ->
+                state.copy(toastMessage = "Save failed: ${it.message ?: "unknown error"}")
+            }
+        }
     }
 
     fun clearAllLogs() {

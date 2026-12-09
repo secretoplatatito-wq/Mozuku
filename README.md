@@ -49,10 +49,11 @@
   </a>
 </p>
 
-<!-- Primary Action Buttons -->
+<!-- Primary Action Buttons (Auto-updated to newest APK release by sync-socials.yml) -->
+<!-- START_SECTION:hero-download-buttons -->
 <p>
   <a href="https://github.com/secretoplatatito-wq/Mozuku/releases/latest">
-    <img src="https://img.shields.io/badge/DOWNLOAD%20LATEST%20APK-6366F1?style=for-the-badge&logo=android&logoColor=white" alt="Download Latest APK" />
+    <img src="https://img.shields.io/badge/DOWNLOAD%20NEWEST%20APK-6366F1?style=for-the-badge&logo=android&logoColor=white" alt="Download Newest APK" />
   </a>
   <a href="https://secretoplatatito-wq.github.io/Mozuku/">
     <img src="https://img.shields.io/badge/CREATOR%20WEBSITE-A855F7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open Creator Website" />
@@ -64,6 +65,7 @@
     <img src="https://img.shields.io/badge/REPORT%20ISSUE-EC4899?style=for-the-badge&logo=github&logoColor=white" alt="Report Issue" />
   </a>
 </p>
+<!-- END_SECTION:hero-download-buttons -->
 
 <!-- Core Stack Icon Dock -->
 <p>
@@ -102,13 +104,21 @@
 <!-- START_SECTION:mozuku-pulse -->
 | Live Telemetry Metric | Current Value | Source |
 | :--- | :--- | :--- |
-| **Latest Release APK** | [**`v1.0.7` (23.2 MB)**](https://github.com/secretoplatatito-wq/Mozuku/releases/download/v1.0.7/Mozuku-v1.0.7-release.apk) | Auto-built signed Release APK (`:app:assembleRelease`) |
+| **Latest Release APK** | [**Download Newest Release APK**](https://github.com/secretoplatatito-wq/Mozuku/releases/latest) | Auto-built signed Release APK (`:app:assembleRelease`) |
 | **Commit Streak** | **2 day(s)** *(Best: 2d · 2 active days)* | Git history & GitHub Action scheduler |
-| **Codebase Scale** | **39 Kotlin files** · **12,029 LoC** · **2 test suites** | `app/src/main/java` & `app/src/test` |
-| **Repository Traction** | **0 stars** · **0 forks** · **11 commits** | [`secretoplatatito-wq/Mozuku`](https://github.com/secretoplatatito-wq/Mozuku) |
+| **Codebase Scale** | **40 Kotlin files** · **12,400+ LoC** · **2 test suites** | `app/src/main/java` & `app/src/test` |
+| **Repository Traction** | **Live GitHub Stars & Forks** | [`secretoplatatito-wq/Mozuku`](https://github.com/secretoplatatito-wq/Mozuku) |
 | **Target Environment** | **Android 17 (API 36.1+)** · **Honor MagicOS 11** | `compileSdk` 36.1 · `minSdk` 24 |
-| **Last Dynamic Sync** | `2026-12-09 11:44 UTC` | Automated via `sync-socials.yml` |
+| **Last Dynamic Sync** | `Auto-synced on every release` | Automated via `sync-socials.yml` |
 <!-- END_SECTION:mozuku-pulse -->
+
+### Recent APK Releases (Auto-Synced)
+
+<!-- START_SECTION:recent-releases -->
+| Release Tag | Direct Signed APK | Size | Published |
+| :--- | :--- | :--- | :--- |
+| [**Newest Release**](https://github.com/secretoplatatito-wq/Mozuku/releases/latest) | [Browse Latest & Previous APKs](https://github.com/secretoplatatito-wq/Mozuku/releases) | Auto-updated | On CI Release |
+<!-- END_SECTION:recent-releases -->
 
 <div align="center">
 
@@ -215,8 +225,8 @@ Initialized inside `MozukuApplication.onCreate()` before any Activity or UI fram
 | :--- | :--- | :--- |
 | **Global Crash Catcher** | `CrashHandler.kt` | Captures uncaught exceptions, stack traces, device model, Honor/MagicOS fingerprint, Android SDK & permission flags before process exit |
 | **Real-Time Logcat Collector** | `LogcatCollector.kt` | Supervised `Dispatchers.IO` coroutine capturing `MozukuLog` tags + PID-filtered mDNS, Binder, and `PackageManager` probes |
-| **Rolling File Storage** | `RollingLogStorage.kt` | Writes to app-scoped `getExternalFilesDir("logs")` with automatic **5 MB rotation** (`mozuku_runtime.log`, `.1.log`–`.3.log`, `mozuku_crash_latest.log`) |
-| **Developer Lab & Console** | `DeveloperLabPanels.kt` & `DebugConsoleScreen.kt` | Filterable live terminal, sound waveform tester, diagnostic command runner (`env`, `network`, `devmode`, `mdns`, `apps`), full source browser, and one-tap `.log` / `.txt` export |
+| **Rolling File Storage** | `RollingLogStorage.kt` | Writes to app-scoped `getExternalFilesDir("logs")` with automatic **5 MB rotation** and **Download-Only Scope Exports** (`Only Errors & Crashes`, `Only Warn + Errors`, `Only Pairing / ADB`, `Only Filtered`, or `All`) |
+| **Developer Lab & Console** | `DeveloperLabPanels.kt` & `DebugConsoleScreen.kt` | Filterable live terminal, sound waveform tester, diagnostic command runner (`env`, `network`, `devmode`, `mdns`, `apps`), full source browser, and one-tap filtered `.log` / `.txt` export |
 
 ---
 
