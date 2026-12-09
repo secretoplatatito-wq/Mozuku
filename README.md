@@ -105,9 +105,9 @@
 | **Latest Release APK** | [**`v1.0.7` (23.2 MB)**](https://github.com/secretoplatatito-wq/Mozuku/releases/download/v1.0.7/Mozuku-v1.0.7-release.apk) | Auto-built signed Release APK (`:app:assembleRelease`) |
 | **Commit Streak** | **2 day(s)** *(Best: 2d · 2 active days)* | Git history & GitHub Action scheduler |
 | **Codebase Scale** | **39 Kotlin files** · **12,029 LoC** · **2 test suites** | `app/src/main/java` & `app/src/test` |
-| **Repository Traction** | **0 stars** · **0 forks** · **10 commits** | [`secretoplatatito-wq/Mozuku`](https://github.com/secretoplatatito-wq/Mozuku) |
+| **Repository Traction** | **0 stars** · **0 forks** · **11 commits** | [`secretoplatatito-wq/Mozuku`](https://github.com/secretoplatatito-wq/Mozuku) |
 | **Target Environment** | **Android 17 (API 36.1+)** · **Honor MagicOS 11** | `compileSdk` 36.1 · `minSdk` 24 |
-| **Last Dynamic Sync** | `2026-12-09 10:34 UTC` | Automated via `sync-socials.yml` |
+| **Last Dynamic Sync** | `2026-12-09 11:44 UTC` | Automated via `sync-socials.yml` |
 <!-- END_SECTION:mozuku-pulse -->
 
 <div align="center">
@@ -229,7 +229,7 @@ All links below are synced automatically by `.github/workflows/sync-socials.yml`
 | :--- | :--- | :--- | :--- |
 | **Developer Website** | **Yuan / Mozuku Hub** | Public M3 Expressive showcase (No password gate) | [secretoplatatito-wq.github.io/Mozuku](https://secretoplatatito-wq.github.io/Mozuku/) |
 | **Main YouTube** | `@yuangames77epic` | yuanziiiiix · Main channel | [Open YouTube](https://youtube.com/@yuangames77epic?si=BUjBJvQngbLcdzy7) |
-| **Main TikTok** | `@yuani.nani` | Yuan (Main) · Auto-synced | [Open Main TikTok](https://www.tiktok.com/@yuani.nani) |
+| **Main TikTok** | `@yuani.nani` | snowcat · Auto-synced | [Open Main TikTok](https://www.tiktok.com/@yuani.nani) |
 | **Alt TikTok** | `@retroplasm1` | Retroplasm · Tracks handle & PFP changes | [Open Alt TikTok](https://www.tiktok.com/@retroplasm1) |
 | **GitHub** | `@secretoplatatito-wq` | Owner & Maintainer of Mozuku | [Open GitHub Profile](https://github.com/secretoplatatito-wq) |
 | **Primary Email** | `Yuangamesepic@gmail.com` | Support, Play Console & feedback | [Send Email](mailto:Yuangamesepic@gmail.com) |
@@ -243,11 +243,11 @@ All links below are synced automatically by `.github/workflows/sync-socials.yml`
 <!-- START_SECTION:recent-commits -->
 | Commit | Author | Date | Summary |
 | :--- | :--- | :--- | :--- |
+| [`368527c`](https://github.com/secretoplatatito-wq/Mozuku/commit/368527c) | `secretoplatatito-wq` | `2026-12-09` | feat(docs): update banner assets, socials data, and CI workflows |
 | [`8d71e9c`](https://github.com/secretoplatatito-wq/Mozuku/commit/8d71e9c) | `github-actions[bot]` | `2026-12-09` | chore: auto-sync creator social handles & profile avatars |
 | [`2b255da`](https://github.com/secretoplatatito-wq/Mozuku/commit/2b255da) | `github-actions[bot]` | `2026-12-08` | chore: auto-sync creator social handles & profile avatars |
 | [`f82ae7f`](https://github.com/secretoplatatito-wq/Mozuku/commit/f82ae7f) | `secretoplatatito-wq` | `2026-12-08` | feat: implement granular app scopes and QS tile |
 | [`b712ff1`](https://github.com/secretoplatatito-wq/Mozuku/commit/b712ff1) | `secretoplatatito-wq` | `2026-12-08` | feat: integrate Shizuku for UID-2000 bridge |
-| [`e8ccb7d`](https://github.com/secretoplatatito-wq/Mozuku/commit/e8ccb7d) | `secretoplatatito-wq` | `2026-12-08` | build: refactor for production hardening |
 <!-- END_SECTION:recent-commits -->
 
 ---
