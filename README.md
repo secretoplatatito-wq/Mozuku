@@ -52,8 +52,8 @@
 <!-- Primary Action Buttons (Auto-updated to newest APK release by sync-socials.yml) -->
 <!-- START_SECTION:hero-download-buttons -->
 <p>
-  <a href="https://github.com/secretoplatatito-wq/Mozuku/releases/download/v1.0.8/Mozuku-v1.0.8-release.apk">
-    <img src="https://img.shields.io/badge/DOWNLOAD%20v1.0.8%20APK-6366F1?style=for-the-badge&logo=android&logoColor=white" alt="Download v1.0.8 APK" />
+  <a href="https://github.com/secretoplatatito-wq/Mozuku/releases/download/v1.0.9/Mozuku-v1.0.9-release.apk">
+    <img src="https://img.shields.io/badge/DOWNLOAD%20v1.0.9%20APK-6366F1?style=for-the-badge&logo=android&logoColor=white" alt="Download v1.0.9 APK" />
   </a>
   <a href="https://secretoplatatito-wq.github.io/Mozuku/">
     <img src="https://img.shields.io/badge/CREATOR%20WEBSITE-A855F7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open Creator Website" />
@@ -104,12 +104,12 @@
 <!-- START_SECTION:mozuku-pulse -->
 | Live Telemetry Metric | Current Value | Source |
 | :--- | :--- | :--- |
-| **Latest Release APK** | [**`v1.0.8` (23.2 MB)**](https://github.com/secretoplatatito-wq/Mozuku/releases/download/v1.0.8/Mozuku-v1.0.8-release.apk) | Auto-built signed Release APK (`:app:assembleRelease`) |
+| **Latest Release APK** | [**`v1.0.9` (23.2 MB)**](https://github.com/secretoplatatito-wq/Mozuku/releases/download/v1.0.9/Mozuku-v1.0.9-release.apk) | Auto-built signed Release APK (`:app:assembleRelease`) |
 | **Commit Streak** | **2 day(s)** *(Best: 2d · 2 active days)* | Git history & GitHub Action scheduler |
 | **Codebase Scale** | **40 Kotlin files** · **12,656 LoC** · **2 test suites** | `app/src/main/java` & `app/src/test` |
-| **Repository Traction** | **0 stars** · **0 forks** · **13 commits** | [`secretoplatatito-wq/Mozuku`](https://github.com/secretoplatatito-wq/Mozuku) |
+| **Repository Traction** | **1 stars** · **0 forks** · **14 commits** | [`secretoplatatito-wq/Mozuku`](https://github.com/secretoplatatito-wq/Mozuku) |
 | **Target Environment** | **Android 17 (API 36.1+)** · **Honor MagicOS 11** | `compileSdk` 36.1 · `minSdk` 24 |
-| **Last Dynamic Sync** | `2026-12-09 13:43 UTC` | Automated via `sync-socials.yml` |
+| **Last Dynamic Sync** | `2026-12-09 13:46 UTC` | Automated via `sync-socials.yml` |
 <!-- END_SECTION:mozuku-pulse -->
 
 ### Recent APK Releases (Auto-Synced)
@@ -117,11 +117,11 @@
 <!-- START_SECTION:recent-releases -->
 | Release Tag | Direct Signed APK | Size | Published |
 | :--- | :--- | :--- | :--- |
+| [**`v1.0.9`**](https://github.com/secretoplatatito-wq/Mozuku/releases/tag/v1.0.9) | [Mozuku-v1.0.9-release.apk](https://github.com/secretoplatatito-wq/Mozuku/releases/download/v1.0.9/Mozuku-v1.0.9-release.apk) | 23.2 MB | `2026-12-09` |
 | [**`v1.0.8`**](https://github.com/secretoplatatito-wq/Mozuku/releases/tag/v1.0.8) | [Mozuku-v1.0.8-release.apk](https://github.com/secretoplatatito-wq/Mozuku/releases/download/v1.0.8/Mozuku-v1.0.8-release.apk) | 23.2 MB | `2026-12-09` |
 | [**`v1.0.7`**](https://github.com/secretoplatatito-wq/Mozuku/releases/tag/v1.0.7) | [Mozuku-v1.0.7-release.apk](https://github.com/secretoplatatito-wq/Mozuku/releases/download/v1.0.7/Mozuku-v1.0.7-release.apk) | 23.2 MB | `2026-12-08` |
 | [**`v1.0.6`**](https://github.com/secretoplatatito-wq/Mozuku/releases/tag/v1.0.6) | [Mozuku-v1.0.6-release.apk](https://github.com/secretoplatatito-wq/Mozuku/releases/download/v1.0.6/Mozuku-v1.0.6-release.apk) | 23.2 MB | `2026-12-08` |
 | [**`v1.0.5`**](https://github.com/secretoplatatito-wq/Mozuku/releases/tag/v1.0.5) | [Mozuku-v1.0.5-release.apk](https://github.com/secretoplatatito-wq/Mozuku/releases/download/v1.0.5/Mozuku-v1.0.5-release.apk) | 11.7 MB | `2026-12-08` |
-| [**`Mozuku`**](https://github.com/secretoplatatito-wq/Mozuku/releases/tag/Mozuku) | [Mozuku](https://github.com/secretoplatatito-wq/Mozuku/releases/tag/Mozuku) | Release Page | `2026-12-08` |
 <!-- END_SECTION:recent-releases -->
 
 <div align="center">
@@ -257,11 +257,11 @@ All links below are synced automatically by `.github/workflows/sync-socials.yml`
 <!-- START_SECTION:recent-commits -->
 | Commit | Author | Date | Summary |
 | :--- | :--- | :--- | :--- |
+| [`dad0e88`](https://github.com/secretoplatatito-wq/Mozuku/commit/dad0e88) | `github-actions[bot]` | `2026-12-09` | chore: update dynamic README, SVG stats & latest APK release links |
 | [`983a3c3`](https://github.com/secretoplatatito-wq/Mozuku/commit/983a3c3) | `secretoplatatito-wq` | `2026-12-09` | ci: enhance release workflow and dynamic README sync automation |
 | [`6c4fc73`](https://github.com/secretoplatatito-wq/Mozuku/commit/6c4fc73) | `github-actions[bot]` | `2026-12-09` | chore: update dynamic README, SVG stats & creator socials |
 | [`368527c`](https://github.com/secretoplatatito-wq/Mozuku/commit/368527c) | `secretoplatatito-wq` | `2026-12-09` | feat(docs): update banner assets, socials data, and CI workflows |
 | [`8d71e9c`](https://github.com/secretoplatatito-wq/Mozuku/commit/8d71e9c) | `github-actions[bot]` | `2026-12-09` | chore: auto-sync creator social handles & profile avatars |
-| [`2b255da`](https://github.com/secretoplatatito-wq/Mozuku/commit/2b255da) | `github-actions[bot]` | `2026-12-08` | chore: auto-sync creator social handles & profile avatars |
 <!-- END_SECTION:recent-commits -->
 
 ---

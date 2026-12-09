@@ -71,7 +71,7 @@
 
     <rect x="456" y="96" width="128" height="28" rx="14" fill="#2E1065" stroke="#A855F7" stroke-width="1"/>
     <text x="520" y="114" text-anchor="middle" fill="#F3E8FF" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="700">
-      v1.0.8
+      v1.0.9
     </text>
 
     <text x="234" y="166" fill="#CBD5E1" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="17" font-weight="400">
@@ -87,7 +87,7 @@
       <text x="208" y="21" text-anchor="middle" fill="#A7F3D0" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12.5" font-weight="700">40 Kotlin Files</text>
 
       <rect x="284" y="0" width="124" height="32" rx="16" fill="#0C4A6E" opacity="0.92"/>
-      <text x="346" y="21" text-anchor="middle" fill="#BAE6FD" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12.5" font-weight="700">13 Commits</text>
+      <text x="346" y="21" text-anchor="middle" fill="#BAE6FD" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12.5" font-weight="700">14 Commits</text>
 
       <rect x="418" y="0" width="128" height="32" rx="16" fill="#4C1D95" opacity="0.92"/>
       <text x="482" y="21" text-anchor="middle" fill="#DDD6FE" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12.5" font-weight="700">Zero Trackers</text>

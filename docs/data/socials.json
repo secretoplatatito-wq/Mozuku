@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09T13:43:42Z",
+  "updatedAt": "2026-12-09T13:46:57Z",
   "developer": {
     "name": "Yuan",
     "alias": "Yuangames77",
@@ -15,7 +15,7 @@
     "displayName": "snowcat",
     "url": "https://www.tiktok.com/@yuani.nani",
     "avatarUrl": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-avt-0068/6c23d5c07ecec8cde8cd663920a85eea~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=05e43adc&x-expires=1796994000&x-signature=QFtgpXspYrvUL7UPI8XK40IJJ8c%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
-    "lastVerified": "2026-12-09T13:43:38Z"
+    "lastVerified": "2026-12-09T13:46:53Z"
   },
   "tiktokAlt": {
     "label": "Alt TikTok (Auto-Synced)",
@@ -24,7 +24,7 @@
     "displayName": "Retroplasm",
     "url": "https://www.tiktok.com/@retroplasm1",
     "avatarUrl": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-avt-0068/f87cac31f83d8a67a3bee0c5471f8520~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=321514f5&x-expires=1796994000&x-signature=uxHow6%2BSXD5IhFghModrm1JlgHc%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
-    "lastVerified": "2026-12-09T13:43:41Z"
+    "lastVerified": "2026-12-09T13:46:57Z"
   },
   "youtubeMain": {
     "label": "Main YouTube",
@@ -42,12 +42,12 @@
     "license": "Apache-2.0"
   },
   "latestRelease": {
-    "tag": "v1.0.8",
-    "name": "Mozuku v1.0.8",
-    "apkName": "Mozuku-v1.0.8-release.apk",
-    "apkUrl": "https://github.com/secretoplatatito-wq/Mozuku/releases/download/v1.0.8/Mozuku-v1.0.8-release.apk",
+    "tag": "v1.0.9",
+    "name": "Mozuku v1.0.9",
+    "apkName": "Mozuku-v1.0.9-release.apk",
+    "apkUrl": "https://github.com/secretoplatatito-wq/Mozuku/releases/download/v1.0.9/Mozuku-v1.0.9-release.apk",
     "apkSize": "23.2 MB",
-    "releaseUrl": "https://github.com/secretoplatatito-wq/Mozuku/releases/tag/v1.0.8",
-    "publishedAt": "2026-12-09T11:47:30Z"
+    "releaseUrl": "https://github.com/secretoplatatito-wq/Mozuku/releases/tag/v1.0.9",
+    "publishedAt": "2026-12-09T13:46:36Z"
   }
 }
