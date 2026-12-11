@@ -105,11 +105,11 @@
 | Live Telemetry Metric | Current Value | Source |
 | :--- | :--- | :--- |
 | **Latest Release APK** | [**`v1.0.10` (23.2 MB)**](https://github.com/secretoplatatito-wq/Mozuku/releases/download/v1.0.10/Mozuku-v1.0.10-release.apk) | Auto-built signed Release APK (`:app:assembleRelease`) |
-| **Commit Streak** | **2 day(s)** *(Best: 2d · 2 active days)* | Git history & GitHub Action scheduler |
+| **Commit Streak** | **3 day(s)** *(Best: 3d · 3 active days)* | Git history & GitHub Action scheduler |
 | **Codebase Scale** | **40 Kotlin files** · **12,681 LoC** · **2 test suites** | `app/src/main/java` & `app/src/test` |
-| **Repository Traction** | **1 stars** · **0 forks** · **18 commits** | [`secretoplatatito-wq/Mozuku`](https://github.com/secretoplatatito-wq/Mozuku) |
+| **Repository Traction** | **1 stars** · **0 forks** · **19 commits** | [`secretoplatatito-wq/Mozuku`](https://github.com/secretoplatatito-wq/Mozuku) |
 | **Target Environment** | **Android 17 (API 36.1+)** · **Honor MagicOS 11** | `compileSdk` 36.1 · `minSdk` 24 |
-| **Last Dynamic Sync** | `2026-12-10 02:05 UTC` | Automated via `sync-socials.yml` |
+| **Last Dynamic Sync** | `2026-12-11 05:05 UTC` | Automated via `sync-socials.yml` |
 <!-- END_SECTION:mozuku-pulse -->
 
 ### Recent APK Releases (Auto-Synced)
@@ -257,11 +257,11 @@ All links below are synced automatically by `.github/workflows/sync-socials.yml`
 <!-- START_SECTION:recent-commits -->
 | Commit | Author | Date | Summary |
 | :--- | :--- | :--- | :--- |
+| [`eb2a663`](https://github.com/secretoplatatito-wq/Mozuku/commit/eb2a663) | `github-actions[bot]` | `2026-12-10` | chore: update dynamic README, SVG stats & latest APK release links |
 | [`a63ef3f`](https://github.com/secretoplatatito-wq/Mozuku/commit/a63ef3f) | `github-actions[bot]` | `2026-12-09` | chore: update dynamic README, SVG stats & latest APK release links |
 | [`7bd0f44`](https://github.com/secretoplatatito-wq/Mozuku/commit/7bd0f44) | `github-actions[bot]` | `2026-12-09` | chore: update dynamic README, SVG stats & latest APK release links |
 | [`87abb61`](https://github.com/secretoplatatito-wq/Mozuku/commit/87abb61) | `secretoplatatito-wq` | `2026-12-10` | chore: enhance CI workflows and fix Android 17 thread compatibility |
 | [`5246653`](https://github.com/secretoplatatito-wq/Mozuku/commit/5246653) | `github-actions[bot]` | `2026-12-09` | chore: update dynamic README, SVG stats & latest APK release links |
-| [`dad0e88`](https://github.com/secretoplatatito-wq/Mozuku/commit/dad0e88) | `github-actions[bot]` | `2026-12-09` | chore: update dynamic README, SVG stats & latest APK release links |
 <!-- END_SECTION:recent-commits -->
 
 ---
